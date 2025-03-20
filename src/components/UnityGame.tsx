@@ -6,8 +6,8 @@ import { useEffect, useCallback } from 'react';
 
 function UnityGame() {
 
-    const baseUnity = "unity/Build/";
-    const buildName = "Build Test";
+    const baseUnity = "UnityBuild/Build/";
+    const buildName = "UnityBuild";
     const {unityProvider, isLoaded, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
         dataUrl : baseUnity + buildName + ".data",
