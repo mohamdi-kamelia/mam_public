@@ -7,8 +7,8 @@ import {
 
 function Command(){
     return(
-        <div className="container py-5 place-self-center">
-            <h2 className="text-2xl pb-2">Comment utiliser l'app ?</h2>
+        <div className="container py-5 place-self-center ">
+            <h2 className="text-2xl pb-2 font-semibold">Comment utiliser l'app ?</h2>
             <p>
                 Pour "focus" l'application et ainsi pouvoir interragir avec il suffit de cliquer dessus
             </p>

@@ -1,10 +1,10 @@
 function TestElement(){
     return(
         
-        <div className="container py-5 place-self-center">
-            <h2 className="text-2xl pb-2">Pourquoi faire des tests ?</h2>
-            <p>
-                Aliquip laboris voluptate mollit incididunt enim voluptate enim. Sit laborum laboris officia ullamco deserunt ipsum labore velit duis et occaecat do. Ut ut magna veniam dolore mollit Lorem. Elit reprehenderit voluptate non exercitation. Cillum elit Lorem adipisicing aliquip aliqua nostrud eiusmod anim. Ea ex veniam nostrud nisi nisi ad ipsum cillum ut officia cillum.
+        <div className="container py-5 place-self-center font-poppins ">
+            <h2 className="text-2xl pb-2 font-semibold">Pourquoi faire des tests ?</h2>
+            <p className="">
+                Ullamco minim reprehenderit voluptate do velit consectetur ea incididunt. Eiusmod velit qui labore exercitation dolore eiusmod ullamco. Et mollit ipsum amet do commodo ut labore consequat magna dolor dolor Lorem. Id culpa enim laboris tempor quis exercitation amet qui non do non pariatur.
             </p>
         </div>
     )

@@ -3,9 +3,12 @@ import { Unity, useUnityContext } from 'react-unity-webgl';
 
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 
 function UnityGame() {
+
+    const [projectName, SetProjectName] = useState("");
+    const [projectVersion, SetProjectVersion] = useState("");
 
     const baseUnity = "UnityBuild/Build/";
     const buildName = "UnityBuild";
@@ -16,8 +19,8 @@ function UnityGame() {
         codeUrl : baseUnity + buildName + ".wasm",
     })
 
-    const handleTest = useCallback((name : string, score : number) => {
-        console.log(name + " : " + score);
+    const handleTest = useCallback((projectName : string, projectVersion : string) => {
+        console.log(projectName + " : " + projectVersion);
     }, [])
 
     const loadingPercentage = Math.round(loadingProgression * 100);
@@ -35,7 +38,7 @@ function UnityGame() {
         <div className='container place-self-center p-5 bg-stone-900 rounded-2xl '>
             <div className='py-2 flex justify-between'>
                 <div>
-                    <h3 className='text-lg text-white'>NOM DU PROJET - VERSION</h3>
+                    <h3 className='text-lg text-white'> {projectName} - {projectVersion}</h3>
                 </div>
                 <div className=''>
                     <img src="UnityBuild/TemplateData/unity-logo-title-white.png" className='max-h-10' />
