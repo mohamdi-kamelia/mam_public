@@ -17,25 +17,36 @@ function Command(){
                 <AccordionItem value="item-1">
                     <AccordionTrigger>Comment se déplacer ?</AccordionTrigger>
                     <AccordionContent>
-                    Yes. It adheres to the WAI-ARIA design pattern.
+                        <ul className="list-disc pl-5 space-y-1">
+                            <li><strong>Au clavier :</strong> ZQSD ou flèches directionnelles.</li>
+                            <li><strong>À la souris :</strong> clic ou glissement.</li>
+                            <li><strong>Sur mobile :</strong> joystick virtuel ou déplacement par clic tactile.</li>
+                        </ul>
                     </AccordionContent>
                 </AccordionItem>
                 <AccordionItem value="item-2">
                     <AccordionTrigger>Comment Zoomer ?</AccordionTrigger>
                     <AccordionContent>
-                    Yes. It adheres to the WAI-ARIA design pattern.
+                        <ul className="list-disc pl-5 space-y-1">
+                            <li>Avec la molette de la souris ou en glissant avec deux doigts sur le pavé tactile.</li>
+                            <li>En déplaçant le slider Zoom.</li>
+                        </ul>
                     </AccordionContent>
                 </AccordionItem>
                 <AccordionItem value="item-3">
                     <AccordionTrigger>Comment interragir avec le monde ?</AccordionTrigger>
                     <AccordionContent>
-                    Yes. It adheres to the WAI-ARIA design pattern.
+                        Lorsqu'une interaction est possible, un message apparaîtra à l'écran :
+                        <ul className="list-disc pl-5 space-y-1 mt-2">
+                            <li><strong>Sur ordinateur :</strong> appuyez sur la touche <strong>F</strong>.</li>
+                            <li><strong>Sur mobile :</strong> appuyez sur le bouton d'interaction affiché à l'écran.</li>
+                        </ul>
                     </AccordionContent>
                 </AccordionItem>
                 <AccordionItem value="item-4">
                     <AccordionTrigger>Comment changer de type graphique ?</AccordionTrigger>
                     <AccordionContent>
-                    Yes. It adheres to the WAI-ARIA design pattern.
+                    Cliquez sur les boutons <strong>Scène 2D</strong> ou <strong>Scène 3D</strong>.
                     </AccordionContent>
                 </AccordionItem> 
             </Accordion>
