@@ -59,8 +59,8 @@ function UnityGame() {
 
             <div className='flex pt-3 justify-between'>
                 <div>
-                    <Button className='bg-GreenPlateforme hover:bg-GreenPlateforme'  onClick={()=>{UNSAFE__unityInstance?.SendMessage("WebInterract", "ChangeScene", 0)}} >Scene 2D </Button>
-                    <Button className='bg-GreenPlateforme ml-5'  onClick={()=>{UNSAFE__unityInstance?.SendMessage("WebInterract", "ChangeScene", 1)}} >Scene 3D </Button>
+                    <Button className='bg-GreenPlateforme hover:bg-GreenPlateforme'  onClick={()=>{UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 0)}} >Scene 2D </Button>
+                    <Button className='bg-GreenPlateforme ml-5'  onClick={()=>{UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 1)}} >Scene 3D </Button>
                 </div>
 
                 <div className='justify-self-end'>
