@@ -8,7 +8,7 @@ function Header() {
                 </div>
                 <div className="p-2">
                     <img src="" alt="" />
-                    <h1 className="text-4xl font-bold text-white">L'atelier de la Plateforme</h1>
+                    <h1 className="text-4xl font-bold text-white">L'atelier de La Plateforme</h1>
                 </div>
             </div>
 
