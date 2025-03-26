@@ -11,7 +11,8 @@ function Objectiv() {
                     <h3 className="text-xl text-RedPlateforme font-bold">Déplacement</h3>
 
                     <p className="py-2 text-justify ">
-                        Deserunt sit aute ullamco enim. Consectetur pariatur sunt reprehenderit commodo sunt ex ut veniam anim amet. Culpa adipisicing do quis eiusmod deserunt cupidatat. Nulla fugiat occaecat commodo Lorem culpa ad quis labore do sunt. Veniam ad tempor amet do anim consequat.
+                        Utilisation des flèches directionnelles du clavier, touches ZQSD (avec ou sans déplacement isométrique), déplacement par glissement ou clic de souris (point and click).
+                        Pour les utilisateurs mobiles, tester le joystick virtuel ainsi que le déplacement par clic tactile.
                     </p>
                 </div>
                 <div className="md:pl-5 justify-items-center">
@@ -19,7 +20,8 @@ function Objectiv() {
                     <h3 className="text-xl text-RedPlateforme font-bold">Style graphique</h3>
 
                     <p className="py-2 text-justify">
-                        Deserunt sit aute ullamco enim. Consectetur pariatur sunt reprehenderit commodo sunt ex ut veniam anim amet. Culpa adipisicing do quis eiusmod deserunt cupidatat. Nulla fugiat occaecat commodo Lorem culpa ad quis labore do sunt. Veniam ad tempor amet do anim consequat.
+                        Comparer un style graphique en 2D avec des textures isométriques à un style en 3D utilisant une caméra avec un angle isométrique, afin de déterminer lequel offre une meilleure clarté, une navigation plus intuitive et une expérience plus immersive.
+
                     </p>
                 </div>
             </div>
