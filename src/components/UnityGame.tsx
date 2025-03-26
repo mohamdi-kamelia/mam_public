@@ -9,6 +9,7 @@ function UnityGame() {
 
     const [projectName, SetProjectName] = useState("");
     const [projectVersion, SetProjectVersion] = useState("");
+    const [isMobile, setIsMobile] = useState(false);
 
     const baseUnity = "UnityBuild/Build/";
     const buildName = "UnityBuild";
@@ -19,20 +20,41 @@ function UnityGame() {
         codeUrl : baseUnity + buildName + ".wasm",
     })
 
-    const handleTest = useCallback((projectName : string, projectVersion : string) => {
-        console.log(projectName + " : " + projectVersion);
-    }, [])
+    const handleGetData = useCallback((...parameters: any[]) => {
+        const [projectName, projectVersion] = parameters as [string, string];
+        SetProjectName(projectName || "");
+        SetProjectVersion(projectVersion || "");
+      }, []);
+      
 
     const loadingPercentage = Math.round(loadingProgression * 100);
 
-    useEffect(()=>{
-        addEventListener("Test", handleTest);
-        console.log(unityProvider.unityConfig)
-
+    useEffect(() => {
+        addEventListener("GetData", handleGetData);
         return () => {
-            removeEventListener("Test", handleTest);
+            removeEventListener("GetData", handleGetData);
+        };
+    }, [addEventListener, removeEventListener, handleGetData]);
+
+    useEffect(() => {
+        const checkMobile = () => {
+            const isMobileDevice = /Mobi|Android/i.test(navigator.userAgent);
+            setIsMobile(isMobileDevice);
+        };
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
+
+    useEffect(() => {
+        if (isLoaded) {
+          UNSAFE__unityInstance?.SendMessage(
+            "WebInteraction", 
+            "IsMobile", 
+            isMobile ? 1 : 0
+          );
         }
-    }, [addEventListener, removeEventListener, handleTest])
+      }, [isLoaded, isMobile, UNSAFE__unityInstance]);
 
     return (
         <div className='container place-self-center p-5 bg-stone-900 rounded-2xl '>
