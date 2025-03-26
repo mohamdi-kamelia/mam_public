@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
 @import "tailwindcss";
 
 @plugin 'tailwindcss-animate';
@@ -121,11 +123,12 @@
   }
   body {
     @apply bg-background text-foreground;
+     font-family: var(--font-poppins);
   }
 }
 
 @theme {
-  --font-poppins: Poppins, sans-serif;
+  --font-poppins: 'Poppins', sans-serif;
   --color-BluePlateforme : #0062FF;
   --color-RedPlateforme : #E74A34;
   --color-GreenPlateforme : #00988F;
