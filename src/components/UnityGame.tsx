@@ -38,7 +38,8 @@ function UnityGame() {
 
     useEffect(() => {
         const checkMobile = () => {
-            const isMobileDevice = /Mobi|Android/i.test(navigator.userAgent);
+            const isMobileDevice = /Mobi|iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            console.log("Is Mobile Detected?", isMobileDevice);
             setIsMobile(isMobileDevice);
         };
         checkMobile();
@@ -48,6 +49,7 @@ function UnityGame() {
 
     useEffect(() => {
         if (isLoaded) {
+            console.log("Sending Mobile State to Unity:", isMobile ? 1 : 0);
           UNSAFE__unityInstance?.SendMessage(
             "WebInteraction", 
             "IsMobile", 
