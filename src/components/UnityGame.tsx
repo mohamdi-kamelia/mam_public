@@ -101,6 +101,22 @@ function UnityGame() {
                     >
                         Scene 3D
                     </Button>
+                    <Button
+                        className="w-full sm:w-auto bg-GreenPlateforme"
+                        onClick={() => {
+                            UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 2);
+                        }}
+                    >
+                        Scene 3D - FPS
+                    </Button>
+                    <Button
+                        className="w-full sm:w-auto bg-GreenPlateforme"
+                        onClick={() => {
+                            UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 3);
+                        }}
+                    >
+                        Scene 3D - TPS
+                    </Button>
 
            </div>
 
