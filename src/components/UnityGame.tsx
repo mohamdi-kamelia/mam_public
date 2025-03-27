@@ -81,6 +81,7 @@ function UnityGame() {
             <Unity unityProvider={unityProvider}  className={`w-full aspect-video ${!isLoaded && "hidden"}`}/>
 
 
+
             <div className="flex flex-col sm:flex-row sm:justify-between flex-wrap pt-3 gap-3">
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                     <Button
@@ -100,7 +101,8 @@ function UnityGame() {
                     >
                         Scene 3D
                     </Button>
-                </div>
+
+           </div>
 
                 <div className="w-full sm:w-auto">
                     <Button
