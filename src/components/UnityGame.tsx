@@ -81,14 +81,36 @@ function UnityGame() {
             <Unity unityProvider={unityProvider}  className={`w-full aspect-video ${!isLoaded && "hidden"}`}/>
 
 
-            <div className='flex pt-3 justify-between'>
-                <div>
-                    <Button className='bg-GreenPlateforme hover:bg-GreenPlateforme'  onClick={()=>{UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 0)}} >Scene 2D </Button>
-                    <Button className='bg-GreenPlateforme ml-5'  onClick={()=>{UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 1)}} >Scene 3D </Button>
+            <div className="flex flex-col sm:flex-row sm:justify-between flex-wrap pt-3 gap-3">
+                <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                    <Button
+                        className="w-full sm:w-auto bg-GreenPlateforme hover:bg-GreenPlateforme"
+                        onClick={() => {
+                            UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 0);
+                        }}
+                    >
+                        Scene 2D
+                    </Button>
+
+                    <Button
+                        className="w-full sm:w-auto bg-GreenPlateforme"
+                        onClick={() => {
+                            UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 1);
+                        }}
+                    >
+                        Scene 3D
+                    </Button>
                 </div>
 
-                <div className='justify-self-end'>
-                    <Button className='bg-RedPlateforme'  onClick={()=>{UNSAFE__unityInstance?.SetFullscreen(true)}} >Fullscreen</Button>
+                <div className="w-full sm:w-auto">
+                    <Button
+                        className="w-full sm:w-auto bg-RedPlateforme"
+                        onClick={() => {
+                            UNSAFE__unityInstance?.SetFullscreen(true);
+                        }}
+                    >
+                        Fullscreen
+                    </Button>
                 </div>
             </div>
             
