@@ -10,7 +10,8 @@ function Command(){
         <div className="container py-5 place-self-center ">
             <h2 className="text-2xl pb-2 font-semibold">Comment utiliser l'app ?</h2>
             <p>
-                Pour "focus" l'application et ainsi pouvoir interragir avec il suffit de cliquer dessus
+                Pour <strong>"focus"</strong> l'application et ainsi pouvoir interragir avec il suffit de cliquer dessus. <br />
+                Pour sortir de la démo et retrouver le curseur de la souris, cliquez sur <strong>“Échap”</strong> ou <strong>“P”</strong>.
             </p>
 
             <Accordion type="single" collapsible>
