@@ -3,11 +3,10 @@ function TestElement(){
         
         <div className="container py-5 place-self-center font-poppins ">
             <h2 className="text-2xl pb-2 font-semibold">Pourquoi faire des tests ?</h2>
-            <p className="">
-                Lors du développement d'une application, les tests jouent un rôle crucial pour assurer une expérience utilisateur fluide et immersive.<br />
-                Tester permet non seulement de valider et d'améliorer les contrôles et le style graphique en 2D et 3D, mais surtout de permettre aux utilisateurs de choisir et de déterminer le type de mouvement qu'ils préfèrent et qui leur semble le plus naturel et intuitif.<br />
-                Grâce à ces tests, les utilisateurs peuvent expérimenter différentes manières de naviguer et interagir dans l'espace virtuel, contribuant ainsi directement à l'ergonomie et au confort d'utilisation. Cela permet également d'obtenir des retours précieux, facilitant ainsi l'optimisation du prototype avant de déployer une version complète de l'école virtuelle.<br />
-                En somme, effectuer des tests rigoureux nous aide à identifier les préférences des utilisateurs, renforçant ainsi la convivialité et l'efficacité du projet final.
+            <p className="text-justify">
+                Afin d'assurer la bonne mise en œuvre du projet, quelques tests sont nécessaires. Ceux-ci jouent un rôle crucial. Ils nous permettent de déterminer les technologies de base que nous utiliserons, de nous assurer de la bonne compréhension du cahier des charges et de le modifier au besoin, de vous offrir une première idée de certaines parties du projet (dans notre cas, la partie application immersive). Un des objectifs secondaires de ces tests est d'effectuer une batterie de tests d'utilisation sur différents appareils : PC, mobile et tablette.                <br />
+                <br />
+                Vos retours sont précieux : nous recherchons des avis détaillés sur l'expérience utilisateur globale, l'ergonomie du système et ainsi de connaître vos préférences en tant qu'utilisateur.
             </p>
         </div>
     )

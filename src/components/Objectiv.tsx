@@ -11,17 +11,20 @@ function Objectiv() {
                     <h3 className="text-xl text-RedPlateforme font-bold">Déplacement</h3>
 
                     <p className="py-2 text-justify ">
-                        Utilisation des flèches directionnelles du clavier, touches ZQSD (avec ou sans déplacement isométrique), déplacement par glissement ou clic de souris (point and click).
-                        Pour les utilisateurs mobiles, tester le joystick virtuel ainsi que le déplacement par clic tactile.
-                    </p>
+
+                        Ce que nous souhaitons tester, c'est avant tout l'ergonomie des contrôles afin d'identifier ceux qui sont les mieux adaptés aux utilisateurs ciblés. Il est essentiel de vérifier quels contrôles fonctionnent bien avec le matériel dont disposent les utilisateurs. Cette étape est cruciale pour créer une expérience immersive et agréable, éviter de frustrer l'utilisateur et minimiser sa charge mentale. 
+                        Les déplacements doivent être perçus comme naturels par les utilisateurs. <br/>
+                        N'hésitez pas à tester les contrôles indépendamment, ou même plusieurs types simultanément, afin d'identifier ceux qui vous paraissent les plus ergonomiques, les plus naturels et les plus simples à utiliser. L'objectif est de trouver ce qui vous met le plus à l'aise, que ce soit à la souris, au clavier, à l'écran tactile ou via tout autre dispositif.                    </p>
                 </div>
                 <div className=" flex flex-col items-center text-center">
                     <svg fill="#E74A34" className="max-h-15"  xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M469.3 19.3l23.4 23.4c25 25 25 65.5 0 90.5l-56.4 56.4L322.3 75.7l56.4-56.4c25-25 65.5-25 90.5 0zM44.9 353.2L299.7 98.3 413.7 212.3 158.8 467.1c-6.7 6.7-15.1 11.6-24.2 14.2l-104 29.7c-8.4 2.4-17.4 .1-23.6-6.1s-8.5-15.2-6.1-23.6l29.7-104c2.6-9.2 7.5-17.5 14.2-24.2zM249.4 103.4L103.4 249.4 16 161.9c-18.7-18.7-18.7-49.1 0-67.9L94.1 16c18.7-18.7 49.1-18.7 67.9 0l19.8 19.8c-.3 .3-.7 .6-1 .9l-64 64c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0l64-64c.3-.3 .6-.7 .9-1l45.1 45.1zM408.6 262.6l45.1 45.1c-.3 .3-.7 .6-1 .9l-64 64c-6.2 6.2-6.2 16.4 0 22.6s16.4 6.2 22.6 0l64-64c.3-.3 .6-.7 .9-1L496 350.1c18.7 18.7 18.7 49.1 0 67.9L417.9 496c-18.7 18.7-49.1 18.7-67.9 0l-87.4-87.4L408.6 262.6z" /></svg>                    
                     <h3 className="text-xl text-RedPlateforme font-bold">Style graphique</h3>
 
                     <p className="py-2 text-justify">
-                        Comparer un style graphique en 2D avec des textures isométriques à un style en 3D utilisant une caméra avec un angle isométrique, afin de déterminer lequel offre une meilleure clarté, une navigation plus intuitive et une expérience plus immersive.
-
+                        Dans cette phase de préproduction, nous avons réalisé une démonstration qui présente deux styles graphiques possibles : une version en 2D isométrique et une autre en 3D isométrique. L’objectif est de déterminer lequel des deux styles est le plus clair, le plus agréable à utiliser et le plus cohérent avec l’univers que nous souhaitons créer.
+                        <br/>
+                        Les deux versions doivent être explorées en prenant en compte à la fois l’aspect visuel et le ressenti général, notamment en ce qui concerne la navigation, la lisibilité et l’immersion. Cette comparaison permet de recueillir des impressions utiles pour orienter les prochaines étapes du développement.
+                        Les retours obtenus contribueront à définir un environnement virtuel fonctionnel, accueillant et adapté à une expérience pédagogique de qualité.
                     </p>
                 </div>
             </div>
