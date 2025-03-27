@@ -9,7 +9,6 @@ import UnityGame from './components/UnityGame'
 function App() {
 //TODO : Probleme de police d'ecriture => poppins ne s'applique pas partout => mnt appliquée partout à tester
 //TODO : Probleme de responsive sur la fenetre maximisé, il n'ya plus des marges sur les cotés (avec une mise à l'echelle supérieure à 100%) même probleme sur format mobile
-//TODO : Probleme de centrage des icones Déplacement et Style graphique sur le navigateur internet samsung 
 //TODO : Ajouter un favicon
   return (
     <> 
