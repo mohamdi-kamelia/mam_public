@@ -12,6 +12,9 @@ on:
       timestamp:
         description: "API URL"
         value: ${{ jobs.get-repo-name.outputs.timestamp }}
+permissions:
+  contents: read
+  packages: write  # Grant write access to packages
 jobs:
   # run-tests-and-sonar:
   #   # needs: [check-sonar]
