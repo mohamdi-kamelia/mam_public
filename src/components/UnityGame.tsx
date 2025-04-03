@@ -84,19 +84,11 @@ function UnityGame() {
 
             <div className="flex flex-col sm:flex-row sm:justify-between flex-wrap pt-3 gap-3">
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                    <Button
-                        className="w-full sm:w-auto bg-GreenPlateforme hover:bg-GreenPlateforme"
-                        onClick={() => {
-                            UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 0);
-                        }}
-                    >
-                        Scene 2D
-                    </Button>
-
+                    
                     <Button
                         className="w-full sm:w-auto bg-GreenPlateforme"
                         onClick={() => {
-                            UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 1);
+                            UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 0);
                         }}
                     >
                         Scene 3D
@@ -107,7 +99,7 @@ function UnityGame() {
                             <Button
                                 className="w-full sm:w-auto bg-GreenPlateforme"
                                 onClick={() => {
-                                    UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 2);
+                                    UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 1);
                                     }}
                             >
                                 Scene 3D - FPS
@@ -115,7 +107,7 @@ function UnityGame() {
                             <Button
                                 className="w-full sm:w-auto bg-GreenPlateforme"
                                 onClick={() => {
-                                    UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 3);
+                                    UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 2);
                                 }}
                             >
                                 Scene 3D - TPS
