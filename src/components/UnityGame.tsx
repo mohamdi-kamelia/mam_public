@@ -71,7 +71,7 @@ function UnityGame() {
     }, [isCheck])
 
     return (
-        <div className="container place-self-center p-5 bg-gradient-to-br from-[#212952] to-[#a9bcdb] rounded-2xl">
+        <div className="container place-self-center p-5 bg-gradient-to-br from-[#212952] to-[#a9bcdb] rounded-2xl  bg-[url(/images/header_background.png)] bg-cover">
             <div className='py-2 flex justify-between'>
                 <div>
                     <h3 className='text-lg text-SecondaryGreenMAM'> {projectName} - {projectVersion}</h3>

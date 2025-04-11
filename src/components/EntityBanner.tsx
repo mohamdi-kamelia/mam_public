@@ -1,8 +1,8 @@
 function EntityBanner() {
     return (
-        <div className="relative h-[360px] sm:h-[300px] overflow-hidden">
+        <div className="relative h-[260px] sm:h-[100px] overflow-hidden">
             <img
-                src="/images/header_background.png"
+                src="/images/Entity_background.png"
                 alt="Bannière"
                 className="absolute inset-0 w-full h-full object-cover z-0"
             />
@@ -15,7 +15,7 @@ function EntityBanner() {
                     <img
                         src="/logo/logo_atelier.png"
                         alt="Logo Plateforme"
-                        className="max-h-24 sm:max-h-40 object-contain"
+                        className="max-h-25 sm:max-h-20 object-contain"
                     />
                 </div>
 
@@ -24,7 +24,7 @@ function EntityBanner() {
                     <img
                         src="/logo/logo-ordisys.png"
                         alt="Logo Ordisys"
-                        className="max-h-24 sm:max-h-32 object-contain"
+                        className="max-h-24 sm:max-h-17 object-contain"
                     />
                 </div>
             </div>

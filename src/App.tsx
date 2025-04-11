@@ -18,7 +18,7 @@ function App() {
 
       <div className="px-4 sm:px-6 mx-auto">
         <TestElement />
-        <Objectiv />
+        
         <UnityGame />
         <Command />
       </div>
