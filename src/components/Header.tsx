@@ -1,34 +1,62 @@
-function Header() {
+import React, { useState, useEffect, useRef } from 'react';
+
+interface HeaderProps { }
+
+const Header: React.FC<HeaderProps> = () => {
+    const [imageHeight, setImageHeight] = useState<number>(0);
+    const imageRef = useRef<HTMLImageElement>(null);
+    const backgroundRef = useRef<HTMLDivElement>(null);
+    const percentageHeight: number = 30;
+
+    const updateBackgroundHeight = () => {
+        if (imageRef.current && backgroundRef.current) {
+            setImageHeight(imageRef.current.offsetHeight);
+            backgroundRef.current.style.height = `${(imageHeight * percentageHeight) / 100}px`;
+        }
+    };
+
+    useEffect(() => {
+        const handleLoad = () => {
+            updateBackgroundHeight();
+        };
+
+        if (imageRef.current?.complete) {
+            handleLoad();
+        } else if (imageRef.current) {
+            imageRef.current.addEventListener('load', handleLoad);
+        }
+
+        window.addEventListener('resize', updateBackgroundHeight);
+
+        return () => {
+            if (imageRef.current) {
+                imageRef.current.removeEventListener('load', handleLoad);
+            }
+            window.removeEventListener('resize', updateBackgroundHeight);
+        };
+    }, [imageHeight, percentageHeight]); // Added imageHeight and percentageHeight to the dependency array
+
+    useEffect(() => {
+        if (backgroundRef.current && imageHeight > 0) {
+            backgroundRef.current.style.height = `${(imageHeight * percentageHeight) / 100}px`;
+        }
+    }, [imageHeight, percentageHeight]);
+
     return (
-        <div className="relative h-[360px] sm:h-[300px] overflow-hidden">
+        <div className="w-full overflow-hidden flex flex-col justify-center relative">
             <img
-                src="/images/header_background.png"
+                ref={imageRef}
+                src="/images/test_header.png"
                 alt="Bannière"
-                className="absolute inset-0 w-full h-full object-cover z-0"
+                className="sm:w-[45%] h-auto object-contain z-10"
             />
-
-            <div className="absolute inset-0 backdrop-blur-lg z-10" />
-
-            <div className="relative z-20 flex flex-col sm:flex-row items-center justify-around h-full px-6 py-4 text-white gap-6">
-                {/* Logo Plateforme */}
-                <div className="flex items-center justify-center">
-                    <img
-                        src="/logo/logo_atelier.png"
-                        alt="Logo Plateforme"
-                        className="max-h-24 sm:max-h-40 object-contain"
-                    />
-                </div>
-
-                {/* Logo Ordisys */}
-                <div className="flex items-center justify-center">
-                    <img
-                        src="/logo/logo-ordisys.png"
-                        alt="Logo Ordisys"
-                        className="max-h-24 sm:max-h-32 object-contain"
-                    />
-                </div>
-            </div>
+            <div
+                ref={backgroundRef}
+                className="absolute w-full bg-MainPinkMAM z-0 sm:visible"
+                style={{ height: 0 }}
+            ></div>
         </div>
     );
-}
+};
+
 export default Header;
