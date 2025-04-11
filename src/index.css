@@ -128,9 +128,24 @@
 }
 
 @theme {
+  /* Fonts */
   --font-poppins: 'Poppins', sans-serif;
+
+  /* Plateforme Colors */
   --color-BluePlateforme : #0062FF;
   --color-RedPlateforme : #E74A34;
   --color-GreenPlateforme : #00988F;
+
+  /* MAM Colors */
+  --color-MainBlueMAM : #212952;
+  --color-MainPinkMAM : #ed706e;
+  --color-MainGreenMAM : #59bba5;
+  --color-SecondaryBlueMAM : #a9bcdb;
+  --color-SecondaryPinkMAM : #fbd9cf;
+  --color-SecondaryGreenMAM : #e2f1ed;
+
+  --gradient-BlueMAM: linear-gradient(to bottom right, #212952, #a9bcdb);
+  --gradient-PinkMAM: linear-gradient(to bottom right, #ed706e, #fbd9cf);
+  --gradient-GreenMAM: linear-gradient(to bottom right, #59bba5, #e2f1ed);
 
 }

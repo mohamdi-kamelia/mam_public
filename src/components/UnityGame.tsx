@@ -71,10 +71,10 @@ function UnityGame() {
     }, [isCheck])
 
     return (
-        <div className='container place-self-center p-5 bg-stone-900 rounded-2xl '>
+        <div className="container place-self-center p-5 bg-gradient-to-br from-[#212952] to-[#a9bcdb] rounded-2xl">
             <div className='py-2 flex justify-between'>
                 <div>
-                    <h3 className='text-lg text-white'> {projectName} - {projectVersion}</h3>
+                    <h3 className='text-lg text-SecondaryGreenMAM'> {projectName} - {projectVersion}</h3>
                 </div>
                 <div className=''>
                     <img src="UnityBuild/TemplateData/unity-logo-title-white.png" className='max-h-10' />
@@ -98,7 +98,7 @@ function UnityGame() {
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
 
                     <Button
-                        className="w-full sm:w-auto bg-GreenPlateforme"
+                        className="w-full sm:w-auto bg-MainGreenMAM text-black"
                         onClick={() => {
                             UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 0);
                         }}
@@ -109,7 +109,7 @@ function UnityGame() {
                     {!isMobile &&
                         <>
                             <Button
-                                className="w-full sm:w-auto bg-GreenPlateforme"
+                            className="w-full sm:w-auto bg-MainGreenMAM text-black"
                                 onClick={() => {
                                     UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 1);
                                 }}
@@ -117,7 +117,7 @@ function UnityGame() {
                                 Scene 3D - FPS
                             </Button>
                             <Button
-                                className="w-full sm:w-auto bg-GreenPlateforme"
+                            className="w-full sm:w-auto bg-MainGreenMAM text-black"
                                 onClick={() => {
                                     UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 2);
                                 }}
@@ -138,7 +138,7 @@ function UnityGame() {
 
 
                     <Button
-                        className="w-full sm:w-auto bg-RedPlateforme"
+                        className="w-full sm:w-auto bg-MainBlueMAM"
                         onClick={() => {
                             UNSAFE__unityInstance?.SetFullscreen(true);
                         }}
