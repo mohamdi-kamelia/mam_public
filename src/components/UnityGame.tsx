@@ -103,7 +103,7 @@ function UnityGame() {
                             UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 0);
                         }}
                     >
-                        Scene 3D
+                        Vue isométrique
                     </Button>
 
                     {!isMobile &&
@@ -114,7 +114,7 @@ function UnityGame() {
                                     UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 1);
                                 }}
                             >
-                                Scene 3D - FPS
+                                Vue 1ère personne
                             </Button>
                             <Button
                             className="w-full sm:w-auto bg-MainGreenMAM text-black"
@@ -122,7 +122,7 @@ function UnityGame() {
                                     UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 2);
                                 }}
                             >
-                                Scene 3D - TPS
+                                Vue 3ème personne
                             </Button>
                         </>
                     }
@@ -143,7 +143,7 @@ function UnityGame() {
                             UNSAFE__unityInstance?.SetFullscreen(true);
                         }}
                     >
-                        Fullscreen
+                        Plein écran
                     </Button>
                 </div>
             </div>
