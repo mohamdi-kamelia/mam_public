@@ -4,6 +4,8 @@ import { Unity, useUnityContext } from 'react-unity-webgl';
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { useEffect, useCallback, useState } from 'react';
+import { Checkbox } from './ui/checkbox';
+import { Toggle } from './ui/toggle';
 
 function UnityGame() {
 
@@ -11,21 +13,23 @@ function UnityGame() {
     const [projectVersion, SetProjectVersion] = useState("");
     const [isMobile, setIsMobile] = useState(false);
 
+    const [isCheck, setIsCheck] = useState(false);
+
     const baseUnity = "UnityBuild/Build/";
     const buildName = "UnityBuild";
-    const {unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
+    const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
-        dataUrl : baseUnity + buildName + ".data",
-        frameworkUrl : baseUnity + buildName + ".framework.js",
-        codeUrl : baseUnity + buildName + ".wasm",
+        dataUrl: baseUnity + buildName + ".data.gz",
+        frameworkUrl: baseUnity + buildName + ".framework.js.gz",
+        codeUrl: baseUnity + buildName + ".wasm.gz",
     })
 
     const handleGetData = useCallback((...parameters: any[]) => {
         const [projectName, projectVersion] = parameters as [string, string];
         SetProjectName(projectName || "");
         SetProjectVersion(projectVersion || "");
-      }, []);
-      
+    }, []);
+
 
     const loadingPercentage = Math.round(loadingProgression * 100);
 
@@ -50,13 +54,21 @@ function UnityGame() {
     useEffect(() => {
         if (isLoaded) {
             console.log("Sending Mobile State to Unity:", isMobile ? 1 : 0);
-          UNSAFE__unityInstance?.SendMessage(
-            "WebInteraction", 
-            "IsMobile", 
-            isMobile ? 1 : 0
-          );
+            UNSAFE__unityInstance?.SendMessage(
+                "WebInteraction",
+                "IsMobile",
+                isMobile ? 1 : 0
+            );
         }
-      }, [isLoaded, isMobile, UNSAFE__unityInstance]);
+    }, [isLoaded, isMobile, UNSAFE__unityInstance]);
+
+    useEffect(( )=> {
+        console.log(isCheck)
+        if(isCheck){
+            UNSAFE__unityInstance?.SendMessage("WebInterraction", "", isCheck);
+        }
+
+    }, [isCheck])
 
     return (
         <div className='container place-self-center p-5 bg-stone-900 rounded-2xl '>
@@ -68,23 +80,23 @@ function UnityGame() {
                     <img src="UnityBuild/TemplateData/unity-logo-title-white.png" className='max-h-10' />
                 </div>
             </div>
-            
-            
-            {!isLoaded && 
+
+
+            {!isLoaded &&
 
                 <div className='content-center justify-items-center w-full aspect-video'>
                     <h4 className='text-2xl text-white'>Chargement ....</h4>
                     <Progress className='mt-5 text-stone-100 max-w-100' value={loadingPercentage} />
                 </div>
             }
-  
-            <Unity unityProvider={unityProvider}  className={`w-full aspect-video ${!isLoaded && "hidden"}`}/>
+
+            <Unity unityProvider={unityProvider} className={`w-full aspect-video ${!isLoaded && "hidden"}`} />
 
 
 
             <div className="flex flex-col sm:flex-row sm:justify-between flex-wrap pt-3 gap-3">
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                    
+
                     <Button
                         className="w-full sm:w-auto bg-GreenPlateforme"
                         onClick={() => {
@@ -94,13 +106,13 @@ function UnityGame() {
                         Scene 3D
                     </Button>
 
-                    {!isMobile && 
+                    {!isMobile &&
                         <>
                             <Button
                                 className="w-full sm:w-auto bg-GreenPlateforme"
                                 onClick={() => {
                                     UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 1);
-                                    }}
+                                }}
                             >
                                 Scene 3D - FPS
                             </Button>
@@ -115,9 +127,16 @@ function UnityGame() {
                         </>
                     }
 
-           </div>
+                </div>
 
                 <div className="w-full sm:w-auto">
+
+                    {/*
+                    <p className='text-white'> : {isCheck ? "Offline" : "Online"} : </p>
+                    <Toggle onPressedChange={(pressed) => {setIsCheck(pressed)}}>{isCheck? "Connect" : "Disconnect"}</Toggle>
+                    */}
+
+
                     <Button
                         className="w-full sm:w-auto bg-RedPlateforme"
                         onClick={() => {
@@ -128,9 +147,9 @@ function UnityGame() {
                     </Button>
                 </div>
             </div>
-            
-            
-            
+
+
+
         </div>
     )
 }
