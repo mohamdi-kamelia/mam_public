@@ -1,4 +1,4 @@
-function Header() {
+function EntityBanner() {
     return (
         <div className="relative h-[360px] sm:h-[300px] overflow-hidden">
             <img
@@ -31,4 +31,4 @@ function Header() {
         </div>
     );
 }
-export default Header;
+export default EntityBanner;

@@ -1,6 +1,7 @@
 
 import './App.css'
 import Command from './components/Command'
+import EntityBanner from './components/EntityBanner'
 import Footer from './components/Footer'
 import Header from './components/Header'
 import Objectiv from './components/Objectiv'
@@ -23,6 +24,7 @@ function App() {
       </div>
 
         <Footer />
+      <EntityBanner/>
 
     </>
   )
