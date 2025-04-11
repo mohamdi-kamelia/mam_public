@@ -62,4 +62,12 @@ jobs:
       TAG: dev-${{ needs.get-repo-name.outputs.timestamp }}
     secrets:
       PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
-
+  run-build-job-back:
+    uses: laplateformeio/atelier-workflows/.github/workflows/workflow-build.yaml@main
+    needs: [get-repo-name]
+    with:
+      BUILD_FOLDER: ./Server
+      IMAGE_NAME: ${{ needs.get-repo-name.outputs.repo_name }}-back
+      TAG: dev-${{ needs.get-repo-name.outputs.timestamp }}
+    secrets:
+      PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
