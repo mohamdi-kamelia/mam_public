@@ -1,6 +1,7 @@
 
 import './App.css'
 import Command from './components/Command'
+import EntityBanner from './components/EntityBanner'
 import Footer from './components/Footer'
 import Header from './components/Header'
 import Objectiv from './components/Objectiv'
@@ -17,12 +18,13 @@ function App() {
 
       <div className="px-4 sm:px-6 mx-auto">
         <TestElement />
-        <Objectiv />
+        
         <UnityGame />
         <Command />
       </div>
 
         <Footer />
+      <EntityBanner/>
 
     </>
   )
