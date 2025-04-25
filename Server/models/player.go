@@ -19,4 +19,5 @@ type Player struct {
 	Rotation Quaternion `json:"rotation"`
 	//IsMoving bool       `json:"isMoving"`
 	AnimationState string `json:"animationState"`
+	Skin string `json:"skin"`
 }
