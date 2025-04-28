@@ -37,6 +37,19 @@ func broadcastDoorUpdate(door models.Door, sender *websocket.Conn) {
 	}
 }
 
+func broadcastChairUpdate(chair models.Chair, sender *websocket.Conn) {
+	mutex.Lock()
+	defer mutex.Unlock()
+	log.Printf("📢 Broadcasting chair %s (free=%v)", chair.ID, chair.IsFree)
+	for client := range clients {
+		if client != sender {
+			if err := client.WriteJSON(chair); err != nil {
+				log.Printf("⚠️ Broadcast chair update error: %v", err)
+			}
+		}
+	}
+}
+
 func broadcastDisconnect(id string) {
 	mutex.Lock()
 	defer mutex.Unlock()

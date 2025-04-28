@@ -52,6 +52,7 @@ func HandleConnections(w http.ResponseWriter, r *http.Request) {
 
 	sendExistingPlayers(ws, playerID)
 	sendExistingDoors(ws)
+	sendExistingChairs(ws)
 
 	broadcastPlayerUpdate(player, ws)
 
@@ -72,7 +73,7 @@ func HandleConnections(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 
-		// Si c’est un joueur
+		// If it's a player
 		if raw["id"] == playerID && raw["position"] != nil {
 			var update models.Player
 			mapToStruct(raw, &update)
@@ -85,7 +86,7 @@ func HandleConnections(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
-		// Si c’est une porte
+		// If it's a door
 		if raw["id"] != nil && raw["isOpen"] != nil {
 			var door models.Door
 			mapToStruct(raw, &door)
@@ -95,6 +96,19 @@ func HandleConnections(w http.ResponseWriter, r *http.Request) {
 			state.DoorMutex.Unlock()
 
 			broadcastDoorUpdate(door, ws)
+			continue
+		}
+
+		// If it's a chair
+		if raw["id"] != nil && raw["isFree"] != nil {
+			var chair models.Chair
+			mapToStruct(raw, &chair)
+
+			state.ChairMutex.Lock()
+			state.Chairs[chair.ID] = chair
+			state.ChairMutex.Unlock()
+
+			broadcastChairUpdate(chair, ws)
 			continue
 		}
 	}
@@ -122,6 +136,17 @@ func sendExistingDoors(ws *websocket.Conn) {
 	for _, door := range state.Doors {
 		if err := ws.WriteJSON(door); err != nil {
 			log.Printf("⚠️ Send door state error: %v", err)
+		}
+	}
+}
+
+func sendExistingChairs(ws *websocket.Conn) {
+	state.ChairMutex.Lock()
+	defer state.ChairMutex.Unlock()
+
+	for _, chair := range state.Chairs {
+		if err := ws.WriteJSON(chair); err != nil {
+			log.Printf("⚠️ Send chair state error: %v", err)
 		}
 	}
 }
