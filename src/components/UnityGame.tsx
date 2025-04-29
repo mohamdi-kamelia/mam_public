@@ -15,13 +15,14 @@ function UnityGame() {
 
     const [isCheck, setIsCheck] = useState(false);
 
-    const baseUnity = "UnityBuild/Build/";
+    const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
+    //const baseUnity = "UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
-        dataUrl: baseUnity + buildName + ".data.gz",
-        frameworkUrl: baseUnity + buildName + ".framework.js.gz",
-        codeUrl: baseUnity + buildName + ".wasm.gz",
+        dataUrl: baseUnity + buildName + ".data",
+        frameworkUrl: baseUnity + buildName + ".framework.js",
+        codeUrl: baseUnity + buildName + ".wasm",
     })
 
     const handleGetData = useCallback((...parameters: any[]) => {
@@ -126,6 +127,16 @@ function UnityGame() {
                             </Button>
                         </>
                     }
+
+
+                    <Button
+                        className="w-full sm:w-auto bg-MainGreenMAM text-black"
+                        onClick={() => {
+                            UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 3);
+                        }}
+                    >
+                        Visiter l'amphithéâtre
+                    </Button>
 
                 </div>
 
