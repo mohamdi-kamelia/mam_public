@@ -1,0 +1,73 @@
+name: Main Workflow
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_call:
+    outputs:
+      repo_name:
+        description: "API URL"
+        value: ${{ jobs.get-repo-name.outputs.repo_name }}
+      timestamp:
+        description: "API URL"
+        value: ${{ jobs.get-repo-name.outputs.timestamp }}
+permissions:
+  contents: read
+  packages: write  # Grant write access to packages
+jobs:
+  # run-tests-and-sonar:
+  #   # needs: [check-sonar]
+  #   runs-on: ubuntu-latest
+  #   defaults:
+  #     run:
+  #       working-directory: ./
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: sonarsource/sonarqube-scan-action@master
+  #       with:
+  #         projectBaseDir: ./
+  #         args: >
+  #           -Dsonar.javascript.lcov.reportPaths=./back/coverage/lcov.info
+  #       env:
+  #         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  #         SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+  #     # If you wish to fail your job when the Quality Gate is red, uncomment the
+  #     # following lines. This would typically be used to fail a deployment.
+  #     - uses: sonarsource/sonarqube-quality-gate-action@master
+  #       timeout-minutes: 5
+  #       env:
+  #         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  get-repo-name:
+    # needs: [run-tests-and-sonar]
+    runs-on: ubuntu-latest
+    outputs:
+      repo_name: ${{ steps.get_name.outputs.repo_name }}
+      timestamp: ${{ steps.get_timestamp.outputs.timestamp }}
+    steps:
+      - name: get_name
+        id: get_name
+        run: |
+          echo "repo_name=$(basename ${{ github.repository }})" >> $GITHUB_OUTPUT
+      - name: get_timestamp
+        id: get_timestamp
+        run: |
+          echo "timestamp=$(date --utc +%FT%H-%M-%SZ)" >> $GITHUB_OUTPUT
+  run-build-job-front:
+    uses: laplateformeio/atelier-workflows/.github/workflows/workflow-build.yaml@main
+    needs: [get-repo-name]
+    with:
+      BUILD_FOLDER: ./
+      IMAGE_NAME: ${{ needs.get-repo-name.outputs.repo_name }}-front
+      TAG: dev-${{ needs.get-repo-name.outputs.timestamp }}
+    secrets:
+      PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+  run-build-job-back:
+    uses: laplateformeio/atelier-workflows/.github/workflows/workflow-build.yaml@main
+    needs: [get-repo-name]
+    with:
+      BUILD_FOLDER: ./Server
+      IMAGE_NAME: ${{ needs.get-repo-name.outputs.repo_name }}-back
+      TAG: dev-${{ needs.get-repo-name.outputs.timestamp }}
+    secrets:
+      PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
