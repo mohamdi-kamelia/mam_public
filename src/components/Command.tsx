@@ -26,7 +26,7 @@ function Command(){
                     </AccordionContent>
                 </AccordionItem>
                 <AccordionItem value="item-2">
-                    <AccordionTrigger>Comment Zoomer ?</AccordionTrigger>
+                    <AccordionTrigger>Comment zoomer ?</AccordionTrigger>
                     <AccordionContent>
                         <ul className="list-disc pl-5 space-y-1">
                             <li>Avec la molette de la souris ou en glissant avec deux doigts sur le pavé tactile.</li>
@@ -35,7 +35,7 @@ function Command(){
                     </AccordionContent>
                 </AccordionItem>
                 <AccordionItem value="item-3">
-                    <AccordionTrigger>Comment interragir avec le monde ?</AccordionTrigger>
+                    <AccordionTrigger>Comment interagir avec le monde ?</AccordionTrigger>
                     <AccordionContent>
                         Lorsqu'une interaction est possible, un message apparaîtra à l'écran :
                         <ul className="list-disc pl-5 space-y-1 mt-2">
