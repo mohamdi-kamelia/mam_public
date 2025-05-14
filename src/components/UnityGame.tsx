@@ -138,6 +138,15 @@ function UnityGame() {
                         Visiter l'amphithéâtre
                     </Button>
 
+                    <Button
+                        className="w-full sm:w-auto bg-MainGreenMAM text-black"
+                        onClick={() => {
+                            UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 4);
+                        }}
+                    >
+                        Visiter la bibliothèque
+                    </Button>
+
                 </div>
 
                 <div className="w-full sm:w-auto">
