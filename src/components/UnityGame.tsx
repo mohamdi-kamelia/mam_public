@@ -13,7 +13,7 @@ function UnityGame() {
     const [isMobile, setIsMobile] = useState(false);
 
     const [isCheck, setIsCheck] = useState(false);
-    const [interactedTVId, setInteractedTVId] = useState("");
+    const [videoUrl, setVideoUrl] = useState("");
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const fullscreenContainerRef = useRef<HTMLDivElement>(null);
@@ -35,13 +35,20 @@ function UnityGame() {
     }, []);
 
     const handleReceiveTVInteraction = useCallback((...parameters: any[]) => {
-        const [tvId] = parameters as [string];
-        console.log("TV Interaction event received from Unity:", tvId);
-        if (tvId) {
-            setInteractedTVId(tvId);
+        let [url] = parameters as [string];
+
+        if (url.includes("watch?v=")) {
+            const videoId = url.split("watch?v=")[1].split("&")[0];
+            url = `https://www.youtube.com/embed/${videoId}`;
+        }
+
+        console.log("TV Interaction received from Unity with embed URL:", url);
+
+        if (url) {
+            setVideoUrl(url);
             setIsModalOpen(true);
         } else {
-            console.warn("Received TV interaction with an empty ID.");
+            console.warn("Received TV interaction with an empty video URL.");
         }
     }, []);
 
@@ -147,7 +154,7 @@ function UnityGame() {
                                 <iframe 
                                     width="100%" 
                                     height="100%" 
-                                    src="https://www.youtube.com/embed/yXbCBf9kfX0?si=KKVv4ct0-Cwka_S3" 
+                                    src={videoUrl}
                                     title="YouTube video player" 
                                     frameBorder="0" 
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
@@ -162,7 +169,7 @@ function UnityGame() {
                                     onClick={closeModal}
                                     className="bg-white text-red-600 hover:bg-gray-200 px-6 py-2 rounded font-semibold"
                                 >
-                                    Close
+                                    Fermer
                                 </Button>
                             </div>
                         </div>
