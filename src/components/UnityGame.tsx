@@ -3,7 +3,7 @@ import { Unity, useUnityContext } from 'react-unity-webgl';
 
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { useEffect, useCallback, useState } from 'react';
+import { useEffect, useCallback, useState, useRef } from 'react';
 import { Checkbox } from './ui/checkbox';
 import { Toggle } from './ui/toggle';
 
@@ -14,6 +14,8 @@ function UnityGame() {
     const [isMobile, setIsMobile] = useState(false);
 
     const [isCheck, setIsCheck] = useState(false);
+
+    const fullscreenContainerRef = useRef<HTMLDivElement>(null);
 
     const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
     //const baseUnity = "UnityBuild/Build/";
@@ -71,6 +73,19 @@ function UnityGame() {
 
     }, [isCheck])
 
+    // Function to handle fullscreen request for the container
+    const handleFullscreen = () => {
+        if (fullscreenContainerRef.current) {
+            if (!document.fullscreenElement) {
+                fullscreenContainerRef.current.requestFullscreen().catch(err => {
+                    alert(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+    };
+
     return (
         <div className="container place-self-center p-5 bg-gradient-to-br from-[#212952] to-[#a9bcdb] rounded-2xl  bg-[url(/images/header_background.png)] bg-cover">
             <div className='py-2 flex justify-between'>
@@ -91,7 +106,24 @@ function UnityGame() {
                 </div>
             }
 
-            <Unity unityProvider={unityProvider} className={`w-full aspect-video ${!isLoaded && "hidden"}`} />
+            {/* Container for Unity and Modal that will go fullscreen */}
+            <div
+                ref={fullscreenContainerRef}
+                className={`relative w-full aspect-video ${!isLoaded ? "hidden" : "block"}`} // Hidden while loading, then block
+            >
+                <Unity
+                    unityProvider={unityProvider}
+                    // Unity canvas should fill this parent container
+                    className="w-full h-full"
+                />
+                {/* Modal - positioned absolutely within the fullscreenContainerRef */}
+                {/* This modal will be visible when fullscreenContainerRef is fullscreen */}
+                <div
+                    className="w-[50%] h-[50%] absolute bg-red-500 bg-opacity-75 flex items-center justify-center z-50 top-[25%] left-[25%] rounded-lg"
+                >
+                    <iframe width="100%" height="100%" src="https://www.youtube.com/embed/yXbCBf9kfX0?si=KKVv4ct0-Cwka_S3" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
+            </div>
 
 
 
@@ -159,9 +191,7 @@ function UnityGame() {
 
                     <Button
                         className="w-full sm:w-auto bg-MainBlueMAM"
-                        onClick={() => {
-                            UNSAFE__unityInstance?.SetFullscreen(true);
-                        }}
+                        onClick={ handleFullscreen }
                     >
                         Plein écran
                     </Button>
