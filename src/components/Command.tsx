@@ -18,6 +18,7 @@ function Command(){
                 <AccordionItem value="item-1">
                     <AccordionTrigger>Comment se déplacer ?</AccordionTrigger>
                     <AccordionContent>
+                        <p>Le choix du mode déplacement est à sélectionner dans le menu "pause" en haut à droite de l'écran, puis dans "réglage"</p>
                         <ul className="list-disc pl-5 space-y-1">
                             <li><strong>Au clavier :</strong> ZQSD ou flèches directionnelles.</li>
                             <li><strong>À la souris :</strong> clic ou glissement.</li>
@@ -30,7 +31,7 @@ function Command(){
                     <AccordionContent>
                         <ul className="list-disc pl-5 space-y-1">
                             <li>Avec la molette de la souris ou en glissant avec deux doigts sur le pavé tactile.</li>
-                            <li>En déplaçant le slider Zoom.</li>
+                            <li>En déplaçant le slider "Zoom" présent dans le menu réglage accessible en cliquant sur le bouton "pause" en haut à droite </li>
                         </ul>
                     </AccordionContent>
                 </AccordionItem>
@@ -45,9 +46,15 @@ function Command(){
                     </AccordionContent>
                 </AccordionItem>
                 <AccordionItem value="item-4">
-                    <AccordionTrigger>Comment changer de type graphique ?</AccordionTrigger>
+                    <AccordionTrigger>Comment changer de vue/scènes ?</AccordionTrigger>
                     <AccordionContent>
-                    Cliquez sur les boutons <strong>Scène 2D</strong> ou <strong>Scène 3D</strong>.
+                    Cliquez sur les boutons <strong>Vue Isométrique</strong>, <strong>Vue 1ère personne</strong> ou <strong>Vue 3ème personne</strong> pour changer de type de vue sur la scène principal. 
+                    <br/>
+                    <br/>
+                    Les boutons <strong>Visiter l'amphithéâtre</strong> et <strong>Visiter la bibliothèque</strong> pour changer de scène 
+                    <br />
+
+                    NB : Seul la vue isométrique est disponible pour les scènes "amphithéâtre" et "bibliothèque"
                     </AccordionContent>
                 </AccordionItem> 
             </Accordion>
