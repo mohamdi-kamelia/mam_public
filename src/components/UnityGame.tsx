@@ -1,9 +1,8 @@
 
 import { Unity, useUnityContext } from 'react-unity-webgl';
-
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { useEffect, useCallback, useState, useRef } from 'react';
+import { useEffect, useCallback, useState, useRef, SetStateAction } from 'react';
 import { Checkbox } from './ui/checkbox';
 import { Toggle } from './ui/toggle';
 
@@ -14,11 +13,13 @@ function UnityGame() {
     const [isMobile, setIsMobile] = useState(false);
 
     const [isCheck, setIsCheck] = useState(false);
+    const [interactedTVId, setInteractedTVId] = useState("");
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const fullscreenContainerRef = useRef<HTMLDivElement>(null);
 
-    const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
-    //const baseUnity = "UnityBuild/Build/";
+    //const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
+    const baseUnity = "UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
@@ -33,6 +34,16 @@ function UnityGame() {
         SetProjectVersion(projectVersion || "");
     }, []);
 
+    const handleReceiveTVInteraction = useCallback((...parameters: any[]) => {
+        const [tvId] = parameters as [string];
+        console.log("TV Interaction event received from Unity:", tvId);
+        if (tvId) {
+            setInteractedTVId(tvId);
+            setIsModalOpen(true);
+        } else {
+            console.warn("Received TV interaction with an empty ID.");
+        }
+    }, []);
 
     const loadingPercentage = Math.round(loadingProgression * 100);
 
@@ -42,6 +53,13 @@ function UnityGame() {
             removeEventListener("GetData", handleGetData);
         };
     }, [addEventListener, removeEventListener, handleGetData]);
+
+    useEffect(() => {
+        addEventListener("ReceiveTVInteraction", handleReceiveTVInteraction);
+        return () => {
+            removeEventListener("ReceiveTVInteraction", handleReceiveTVInteraction);
+        };
+    }, [addEventListener, removeEventListener, handleReceiveTVInteraction]);
 
     useEffect(() => {
         const checkMobile = () => {
@@ -86,6 +104,10 @@ function UnityGame() {
         }
     };
 
+    const closeModal = () => {
+        setIsModalOpen(false);
+    };
+
     return (
         <div className="container place-self-center p-5 bg-gradient-to-br from-[#212952] to-[#a9bcdb] rounded-2xl  bg-[url(/images/header_background.png)] bg-cover">
             <div className='py-2 flex justify-between'>
@@ -116,16 +138,37 @@ function UnityGame() {
                     // Unity canvas should fill this parent container
                     className="w-full h-full"
                 />
-                {/* Modal - positioned absolutely within the fullscreenContainerRef */}
-                {/* This modal will be visible when fullscreenContainerRef is fullscreen */}
-                <div
-                    className="w-[50%] h-[50%] absolute bg-red-500 bg-opacity-75 flex items-center justify-center z-50 top-[25%] left-[25%] rounded-lg"
-                >
-                    <iframe width="100%" height="100%" src="https://www.youtube.com/embed/yXbCBf9kfX0?si=KKVv4ct0-Cwka_S3" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                </div>
+                {/* Modal: Conditionally rendered based on isModalOpen */}
+                {isModalOpen && (
+                    <div className="absolute inset-0 flex items-center justify-center z-50">
+                        <div className="w-[50%] bg-transparent bg-opacity-75 rounded-lg overflow-hidden flex flex-col">
+                            {/* Video takes full width of container */}
+                            <div className="w-full aspect-video">
+                                <iframe 
+                                    width="100%" 
+                                    height="100%" 
+                                    src="https://www.youtube.com/embed/yXbCBf9kfX0?si=KKVv4ct0-Cwka_S3" 
+                                    title="YouTube video player" 
+                                    frameBorder="0" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                    referrerPolicy="strict-origin-when-cross-origin" 
+                                    allowFullScreen
+                                ></iframe>
+                            </div>
+                            
+                            {/* Button container with flex centering */}
+                            <div className="w-full py-4 flex justify-center">
+                                <Button
+                                    onClick={closeModal}
+                                    className="bg-white text-red-600 hover:bg-gray-200 px-6 py-2 rounded font-semibold"
+                                >
+                                    Close
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
-
-
 
             <div className="flex flex-col sm:flex-row sm:justify-between flex-wrap pt-3 gap-3">
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
@@ -160,7 +203,6 @@ function UnityGame() {
                         </>
                     }
 
-
                     <Button
                         className="w-full sm:w-auto bg-MainGreenMAM text-black"
                         onClick={() => {
@@ -188,7 +230,6 @@ function UnityGame() {
                     <Toggle onPressedChange={(pressed) => {setIsCheck(pressed)}}>{isCheck? "Connect" : "Disconnect"}</Toggle>
                     */}
 
-
                     <Button
                         className="w-full sm:w-auto bg-MainBlueMAM"
                         onClick={ handleFullscreen }
@@ -197,9 +238,6 @@ function UnityGame() {
                     </Button>
                 </div>
             </div>
-
-
-
         </div>
     )
 }
