@@ -113,6 +113,17 @@ function UnityGame() {
 
     const closeModal = () => {
         setIsModalOpen(false);
+        setVideoUrl("");
+
+        if (isLoaded && UNSAFE__unityInstance) {
+            UNSAFE__unityInstance.SendMessage(
+                "WebInteraction",
+                "NotifyTVModalClosed"
+            );
+            console.log("Sent NotifyTVModalClosed message to Unity.");
+        } else {
+            console.warn("Unity instance not ready, cannot send NotifyTVModalClosed message.");
+        }
     };
 
     return (
@@ -148,7 +159,7 @@ function UnityGame() {
                 {/* Modal: Conditionally rendered based on isModalOpen */}
                 {isModalOpen && (
                     <div className="absolute inset-0 flex items-center justify-center z-50">
-                        <div className="w-[50%] bg-transparent bg-opacity-75 rounded-lg overflow-hidden flex flex-col">
+                        <div className="w-[73%] bg-transparent bg-opacity-75 rounded-lg overflow-hidden flex flex-col">
                             {/* Video takes full width of container */}
                             <div className="w-full aspect-video">
                                 <iframe 
