@@ -34,6 +34,12 @@ function UnityGame() {
         SetProjectVersion(projectVersion || "");
     }, []);
 
+    const handleCloseTVModal = useCallback(() => {
+        console.log("Close TV Modal signal received from Unity");
+        setIsModalOpen(false);
+        setVideoUrl("");
+    }, []);
+
     const handleReceiveTVInteraction = useCallback((...parameters: any[]) => {
         let [url] = parameters as [string];
 
@@ -67,6 +73,13 @@ function UnityGame() {
             removeEventListener("ReceiveTVInteraction", handleReceiveTVInteraction);
         };
     }, [addEventListener, removeEventListener, handleReceiveTVInteraction]);
+
+    useEffect(() => {
+        addEventListener("CloseTVModal", handleCloseTVModal);
+        return () => {
+            removeEventListener("CloseTVModal", handleCloseTVModal);
+        };
+    }, [addEventListener, removeEventListener, handleCloseTVModal]);
 
     useEffect(() => {
         const checkMobile = () => {
@@ -125,6 +138,18 @@ function UnityGame() {
             console.warn("Unity instance not ready, cannot send NotifyTVModalClosed message.");
         }
     };
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            (window as any).CloseTVModal = handleCloseTVModal;
+        }
+        
+        return () => {
+            if (typeof window !== 'undefined') {
+                delete (window as any).CloseTVModal;
+            }
+        };
+    }, [handleCloseTVModal]);
 
     return (
         <div className="container place-self-center p-5 bg-gradient-to-br from-[#212952] to-[#a9bcdb] rounded-2xl  bg-[url(/images/header_background.png)] bg-cover">
