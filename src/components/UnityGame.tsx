@@ -15,8 +15,8 @@ function UnityGame() {
 
     const [isCheck, setIsCheck] = useState(false);
 
-    //const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
-    const baseUnity = "UnityBuild/Build/";
+    const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
+    //const baseUnity = "UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
@@ -136,15 +136,6 @@ function UnityGame() {
                         }}
                     >
                         Visiter l'amphithéâtre
-                    </Button>
-
-                    <Button
-                        className="w-full sm:w-auto bg-MainGreenMAM text-black"
-                        onClick={() => {
-                            UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 4);
-                        }}
-                    >
-                        Visiter la librairie
                     </Button>
 
                 </div>
