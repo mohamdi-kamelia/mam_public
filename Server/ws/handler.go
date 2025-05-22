@@ -59,19 +59,53 @@ func HandleConnections(w http.ResponseWriter, r *http.Request) {
 	for {
 		var raw map[string]interface{}
 		if err := ws.ReadJSON(&raw); err != nil {
-			log.Printf("❌ Player %s disconnected: %v", playerID, err)
+            log.Printf("❌ Player %s disconnected: %v", playerID, err)
 
-			mutex.Lock()
-			delete(clients, ws)
-			state.PlayerMutex.Lock()
-			delete(state.Players, playerID)
-			state.PlayerMutex.Unlock()
-			mutex.Unlock()
+            // --- Début de la logique de déconnexion existante ---
+            mutex.Lock()
+            delete(clients, ws)
+            mutex.Unlock() // Important: Libérer le mutex des clients ici
 
-			broadcastDisconnect(playerID)
-			log.Printf("🚫 Player disconnected: ID = %s", playerID)
-			break
-		}
+            state.PlayerMutex.Lock()
+            delete(state.Players, playerID)
+            state.PlayerMutex.Unlock()
+            // --- Fin de la logique de déconnexion existante ---
+
+
+            // --- DÉBUT : Logique ajoutée pour libérer la chaise ---
+            var chairToUpdate models.Chair
+            var foundChair bool
+
+            state.ChairMutex.Lock() // Verrouiller l'accès aux chaises
+            for id, chair := range state.Chairs { // Parcourir les chaises
+                if chair.PlayerID == playerID { // Vérifier si la chaise était occupée par le joueur
+                    log.Printf("🪑 Player %s was sitting on chair %s. Freeing chair.", playerID, id)
+                    chair.IsFree = true // Marquer comme libre
+                    chair.PlayerID = "" // Retirer l'ID du joueur
+                    state.Chairs[id] = chair // Mettre à jour la chaise dans la map
+                    chairToUpdate = chair     // Conserver la chaise mise à jour pour la diffusion
+                    foundChair = true
+                    // On suppose qu'un joueur n'occupe qu'une seule chaise, donc on arrête la recherche
+                    break
+                }
+            }
+            state.ChairMutex.Unlock() // Libérer l'accès aux chaises
+
+            // Si on a trouvé et mis à jour une chaise, on diffuse son nouvel état
+            if foundChair {
+                broadcastChairUpdate(chairToUpdate, nil) // Diffuser la mise à jour de la chaise
+                                                        // nil car l'expéditeur se déconnecte
+            }
+            // --- FIN : Logique ajoutée pour libérer la chaise ---
+
+
+            // --- Diffusion existante de la déconnexion générale ---
+            broadcastDisconnect(playerID) //
+            log.Printf("🚫 Player disconnected: ID = %s", playerID)
+            // --- Fin de la diffusion existante ---
+
+            break // Sortir de la boucle de lecture pour ce client
+        }
 
 		// If it's a player
 		if raw["id"] == playerID && raw["position"] != nil {
@@ -144,9 +178,24 @@ func sendExistingChairs(ws *websocket.Conn) {
 	state.ChairMutex.Lock()
 	defer state.ChairMutex.Unlock()
 
+	occupiedChairsCount := 0 // Compteur pour le log
 	for _, chair := range state.Chairs {
-		if err := ws.WriteJSON(chair); err != nil {
-			log.Printf("⚠️ Send chair state error: %v", err)
+		// On envoie seulement si la chaise n'est PAS libre (donc occupée)
+		if !chair.IsFree { // Condition ajoutée
+			occupiedChairsCount++
+			if err := ws.WriteJSON(chair); err != nil { //
+				log.Printf("⚠️ Send occupied chair state error (%s): %v", chair.ID, err)
+				// Vous pourriez vouloir arrêter l'envoi en cas d'erreur ici
+				// break
+			}
 		}
 	}
+
+	// Log amélioré
+	if occupiedChairsCount > 0 {
+		log.Printf("✉️ Sending %d occupied chair states to new player", occupiedChairsCount)
+	} else {
+		log.Printf("✉️ No occupied chairs to send to new player")
+	}
 }
+
