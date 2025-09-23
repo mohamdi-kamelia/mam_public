@@ -2,11 +2,9 @@
 import { Unity, useUnityContext } from 'react-unity-webgl';
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { useEffect, useCallback, useState, useRef, SetStateAction } from 'react';
-import { Checkbox } from './ui/checkbox';
-import { Toggle } from './ui/toggle';
+import { useEffect, useCallback, useState, useRef } from 'react';
 
-function UnityGame() {
+function UnityGame({onChangeJitsiRoom}) {
 
     const [projectName, SetProjectName] = useState("");
     const [projectVersion, SetProjectVersion] = useState("");
@@ -18,8 +16,8 @@ function UnityGame() {
 
     const fullscreenContainerRef = useRef<HTMLDivElement>(null);
 
-    const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
-    //const baseUnity = "UnityBuild/Build/";
+    //const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/....";
+    const baseUnity = "UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
@@ -94,7 +92,7 @@ function UnityGame() {
 
     useEffect(() => {
         if (isLoaded) {
-            console.log("Sending Mobile State to Unity:", isMobile ? 1 : 0);
+            //console.log("Sending Mobile State to Unity:", isMobile ? 1 : 0);
             UNSAFE__unityInstance?.SendMessage(
                 "WebInteraction",
                 "IsMobile",
@@ -151,36 +149,58 @@ function UnityGame() {
         };
     }, [handleCloseTVModal]);
 
+    const handleJoinRoom = useCallback((...parameters: any[]) => {
+        const [roomName] = parameters as [string];
+        onChangeJitsiRoom(roomName);
+    }, []);
+
+    const handleExitRoom = useCallback(() => {
+        onChangeJitsiRoom("");
+    }, []);
+
+    useEffect(() => {
+        addEventListener("UnityJoinRoom", handleJoinRoom);
+        addEventListener("UnityExitRoom", handleExitRoom);
+        return () => {
+            removeEventListener("UnityJoinRoom", handleJoinRoom);
+            removeEventListener("UnityExitRoom", handleExitRoom);
+        };
+    }, [addEventListener, removeEventListener, handleJoinRoom, handleExitRoom]);
+
     return (
-        <div className="container place-self-center p-5 bg-gradient-to-br from-[#212952] to-[#a9bcdb] rounded-2xl  bg-[url(/images/header_background.png)] bg-cover">
-            <div className='py-2 flex justify-between'>
-                <div>
-                    <h3 className='text-lg text-SecondaryGreenMAM'> {projectName} - {projectVersion}</h3>
-                </div>
-                <div className=''>
-                    <img src="UnityBuild/TemplateData/unity-logo-title-white.png" className='max-h-10' />
+        <div className=" flex flex-col place-self-center bg-gradient-to-br from-[#212952] to-[#a9bcdb] bg-[url(/images/header_background.png)] bg-cover h-full w-full">
+            <div className='  py-2 w-full flex items-center px-4 '>
+                <div className='w-full'>
+                    <h3 className='text-lg text-SecondaryGreenMAM text-center'>Salle principale</h3>
                 </div>
             </div>
 
 
-            {!isLoaded &&
 
-                <div className='content-center justify-items-center w-full aspect-video'>
-                    <h4 className='text-2xl text-white'>Chargement ....</h4>
-                    <Progress className='mt-5 text-stone-100 max-w-100' value={loadingPercentage} />
+            {!isLoaded &&
+                <div className='relative flex-grow'>
+
+                    <div className='absolute bg-RedPlateforme content-center justify-items-center w-full h-full'>
+                        <h4 className='text-2xl text-white'>Chargement ....</h4>
+                        <Progress className='mt-5 text-stone-100 max-w-100' value={loadingPercentage} />
+                    </div>
                 </div>
             }
 
             {/* Container for Unity and Modal that will go fullscreen */}
             <div
                 ref={fullscreenContainerRef}
-                className={`relative w-full aspect-video ${!isLoaded ? "hidden" : "block"}`} // Hidden while loading, then block
-            >
+                className={`relative flex-grow ${!isLoaded ? "hidden" : "block"}`} // Hidden while loading, then block
+                >
                 <Unity
                     unityProvider={unityProvider}
                     // Unity canvas should fill this parent container
-                    className="w-full h-full"
+                    className="absolute inset-0 w-full h-full" 
+
                 />
+
+
+
                 {/* Modal: Conditionally rendered based on isModalOpen */}
                 {isModalOpen && (
                     <div className="absolute inset-0 flex items-center justify-center z-50">
@@ -212,7 +232,7 @@ function UnityGame() {
                     </div>
                 )}
             </div>
-
+            {/*
             <div className="flex flex-col sm:flex-row sm:justify-between flex-wrap pt-3 gap-3">
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
 
@@ -229,7 +249,7 @@ function UnityGame() {
                         <>
                             <Button
                             className="w-full sm:w-auto bg-MainGreenMAM text-black"
-                                onClick={() => {
+                            onClick={() => {
                                     UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 1);
                                 }}
                             >
@@ -237,12 +257,12 @@ function UnityGame() {
                             </Button>
                             <Button
                             className="w-full sm:w-auto bg-MainGreenMAM text-black"
-                                onClick={() => {
+                            onClick={() => {
                                     UNSAFE__unityInstance?.SendMessage("WebInteraction", "ChangeScene", 2);
                                 }}
                             >
                                 Vue 3ème personne
-                            </Button>
+                                </Button>
                         </>
                     }
 
@@ -271,18 +291,18 @@ function UnityGame() {
                     {/*
                     <p className='text-white'> : {isCheck ? "Offline" : "Online"} : </p>
                     <Toggle onPressedChange={(pressed) => {setIsCheck(pressed)}}>{isCheck? "Connect" : "Disconnect"}</Toggle>
-                    */}
 
                     <Button
                         className="w-full sm:w-auto bg-MainBlueMAM"
                         onClick={ handleFullscreen }
-                    >
+                        >
                         Plein écran
                     </Button>
                 </div>
             </div>
-        </div>
-    )
+            */}
+            </div>
+        )
 }
 
 export default UnityGame;

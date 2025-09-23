@@ -1,14 +1,30 @@
-function Footer() {
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Button } from "./ui/button";
+
+
+function Footer({ onMute, onVideo, onScreenShare, onLeave }) {
     return (
-        <div className='mt-5 h-50 bg-gradient-to-br from-[#ed706e] to-[##fbd9cf] px-4 sm:px-6 mx-auto'>
-            <div className='h-full place-self-center content-center justify-items-center'>
+        <div className='h-15 flex p-2'>
+            <div className="flex bg-MainBlueMAM rounded-lg pr-3 max-w-sm">
+                <div className="h-full aspect-square p-1">
+                    <Avatar className="h-full w-full">
+                        <AvatarImage src="/images/Logo_Plateforme_blanc.png" alt="Logo de la Plateforme" />
+                        <AvatarFallback>CN</AvatarFallback>
+                    </Avatar>
+                </div>
+                <div className="pl-2 text-white">
+                    <p className="no-wrap">NOM Prénom </p>
+                    <p className="text-sm">Statut</p>
+                </div>
+            </div>
 
-                <h4 className='text-4xl font-poppins font-semibold text-MainBlueMAM '>Merci de votre aide !</h4>
-                <p className='text-lg font-poppins font-medium text-MainBlueMAM'>N'oubliez pas de nous faire vos retours sur votre expérience !</p>
-
-                <p className='text-xs place-self-end font-poppins font- text-MainBlueMAM'>L'équipe de développement immersif</p>
+            <div className="flex px-3">
+                <Button className="h-full px-2 mx-2 bg-MainGreenMAM" onClick={onMute}>Micro</Button>
+                <Button className="h-full px-2 mx-2 bg-MainGreenMAM" onClick={onVideo}>Vidéo</Button>
+                <Button className="h-full px-2 mx-2 bg-MainGreenMAM" onClick={onScreenShare}>Partage</Button>
+                <Button className="h-full px-2 mx-2 bg-MainGreenMAM" onClick={onLeave}>Quitter</Button>
             </div>
         </div>
     )
 }
-export default Footer;
+export default Footer; 
