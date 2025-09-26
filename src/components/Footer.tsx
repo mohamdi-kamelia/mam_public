@@ -8,6 +8,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
+import EventEmitter from "events";
 import { Mic, MicOff, Camera, CameraOff, ChevronUp } from "lucide-react";
 import { useState, useEffect } from "react";
 
@@ -23,6 +24,8 @@ function Footer({
   OnAudioInputChange,
   OnVideoInputChange,
   onGetApi,
+  onForceJoin,
+  onForceQuit,
   userName,
 }: {
   onMute: () => boolean;
@@ -31,6 +34,8 @@ function Footer({
   OnAudioInputChange: (deviceName: string) => void;
   OnVideoInputChange: (deviceName: string) => void;
   onGetApi: () => void;
+  onForceJoin: () => void;
+  onForceQuit: () => void;
   userName?: string;
 }) {
   const [audioInputDevices, setAudioInputDevices] = useState<Device[]>([]);
@@ -201,6 +206,18 @@ function Footer({
           onClick={onScreenShare}
         >
           Partage
+        </Button>
+        <Button
+          className="h-full px-2 mx-2 bg-MainGreenMAM"
+          onClick={onForceJoin}
+        >
+          Force Join
+        </Button>
+        <Button
+          className="h-full px-2 mx-2 bg-MainGreenMAM"
+          onClick={onForceQuit}
+        >
+          Quitter
         </Button>
       </div>
     </div>

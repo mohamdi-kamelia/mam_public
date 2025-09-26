@@ -69,8 +69,9 @@ const JitsiWrapper = forwardRef(({ roomName } : {roomName : string}, ref) => {
     };
 
     jitsiApi.current = new window.JitsiMeetExternalAPI(domain, options);
-  }    
-    const leaveRoom = () => {
+  }
+      
+  const leaveRoom = () => {
     if (jitsiApi.current) {
       jitsiApi.current.dispose();
       jitsiApi.current = null;

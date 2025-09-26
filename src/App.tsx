@@ -5,6 +5,8 @@ import Footer from './components/Footer'
 
 import JitsiWrapper from '@/hooks/Jitsi';
 import { useRef, useState, useCallback, useEffect } from 'react'
+import { randomUUID } from 'crypto';
+import { timeStamp } from 'console';
 
 
 
@@ -49,6 +51,10 @@ function App() {
           OnVideoInputChange={(deviceName:string) => jitsiRef.current?.setVideoInput(deviceName)}
           userName={"NOM Prénom"}
           onGetApi={() => {return jitsiRef.current?.getApi()}} 
+
+
+          onForceJoin={()=>handleChangeRoom("test" + Date.now())}
+          onForceQuit={()=>jitsiRef.current?.leaveRoom()}
         />
       </footer>
     </div>
