@@ -10,6 +10,8 @@ const JitsiWrapper = forwardRef(({ roomName } : {roomName : string}, ref) => {
   const [selectedAudioInput, setSelectedAudioInput] = useState<string>("");
   const [selectedVideoInput, setSelectedVideoInput] = useState<string>("");
 
+  const [userName, setUserName] = useState<string>("Guest");
+
 
   const joinRoom = (roomName : string) => {
     leaveRoom();
@@ -59,8 +61,7 @@ const JitsiWrapper = forwardRef(({ roomName } : {roomName : string}, ref) => {
 
       },
       userInfo: {
-        email: 'email@jitsiexamplemail.com',
-        displayName: 'John Doe'
+        displayName: userName
       },
       devices: {
           audioInput: selectedAudioInput,
@@ -70,7 +71,7 @@ const JitsiWrapper = forwardRef(({ roomName } : {roomName : string}, ref) => {
 
     jitsiApi.current = new window.JitsiMeetExternalAPI(domain, options);
   }
-      
+
   const leaveRoom = () => {
     if (jitsiApi.current) {
       jitsiApi.current.dispose();
@@ -120,6 +121,11 @@ const JitsiWrapper = forwardRef(({ roomName } : {roomName : string}, ref) => {
     console.log("Video input set to " + deviceName);
   }
 
+  const userNameChange = (newUserName : string) => {
+    setUserName(newUserName);
+    jitsiApi.current?.executeCommand('displayName', newUserName);
+  }
+
   useImperativeHandle(ref, () => ({
     joinRoom,
     leaveRoom,
@@ -128,6 +134,7 @@ const JitsiWrapper = forwardRef(({ roomName } : {roomName : string}, ref) => {
     toggleShareScreen,
     setAudioInput,
     setVideoInput,
+    userNameChange,
     getApi: () => jitsiApi.current,
   }));
 

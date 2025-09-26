@@ -11,6 +11,7 @@ import {
 import EventEmitter from "events";
 import { Mic, MicOff, Camera, CameraOff, ChevronUp } from "lucide-react";
 import { useState, useEffect } from "react";
+import { NameModal } from "./NameModal";
 
 type Device = {
   deviceId: string;
@@ -23,6 +24,7 @@ function Footer({
   onScreenShare,
   OnAudioInputChange,
   OnVideoInputChange,
+  OnUserNameChange,
   onGetApi,
   onForceJoin,
   onForceQuit,
@@ -33,6 +35,7 @@ function Footer({
   onScreenShare: () => void;
   OnAudioInputChange: (deviceName: string) => void;
   OnVideoInputChange: (deviceName: string) => void;
+  OnUserNameChange: (newUserName: string) => void;
   onGetApi: () => void;
   onForceJoin: () => void;
   onForceQuit: () => void;
@@ -112,23 +115,8 @@ function Footer({
 
   return (
     <div className="h-15 flex p-2">
-      <div className="flex bg-MainBlueMAM rounded-lg pr-3 max-w-sm">
-        <div className="h-full aspect-square p-1">
-          <Avatar className="h-full w-full">
-            <AvatarImage
-              src="/images/Logo_Plateforme_blanc.png"
-              alt="Logo de la Plateforme"
-            />
-            <AvatarFallback>CN</AvatarFallback>
-          </Avatar>
-        </div>
-        <div className="pl-2 text-white">
-          <p className="no-wrap">
-            {userName != null ? userName : "NOM Prénom"}{" "}
-          </p>
-          <p className="text-sm">Statut</p>
-        </div>
-      </div>
+      <NameModal userName={userName != null ? userName : ""} onUserNameChange={OnUserNameChange}></NameModal>
+
 
       <div className="flex px-3">
         <div className="flex h-full px-2 mx-2 ">
@@ -219,6 +207,7 @@ function Footer({
         >
           Quitter
         </Button>
+
       </div>
     </div>
   );

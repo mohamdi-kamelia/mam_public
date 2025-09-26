@@ -5,15 +5,14 @@ import Footer from './components/Footer'
 
 import JitsiWrapper from '@/hooks/Jitsi';
 import { useRef, useState, useCallback, useEffect } from 'react'
-import { randomUUID } from 'crypto';
-import { timeStamp } from 'console';
 
 
 
 function App() {
 
   const jitsiRef = useRef<any>(null);
-  const [roomName, setRoomName] = useState("");
+  const [roomName, setRoomName] = useState<string>("");
+  const [userName, setUserName] = useState<string>("");
 
 
   // Fonction à passer à UnityGame pour changer de salle
@@ -21,10 +20,16 @@ function App() {
     setRoomName(newRoom)
   }, [])
 
+  const handleChangeUserName = useCallback((newUserName : string) => {
+    setUserName(newUserName);
+    console.log("UserName Change ! " + newUserName);
+    jitsiRef.current?.userNameChange(newUserName);
+    
+  }, [])
+
   useEffect(()=>{
     console.log(roomName);
-    
-  }, [roomName])
+  }, [roomName, userName])
 
   return (
     <>     
@@ -49,9 +54,10 @@ function App() {
           onScreenShare={() => jitsiRef.current?.toggleShareScreen()}
           OnAudioInputChange={(deviceName: string) => jitsiRef.current?.setAudioInput(deviceName)}
           OnVideoInputChange={(deviceName:string) => jitsiRef.current?.setVideoInput(deviceName)}
-          userName={"NOM Prénom"}
+          OnUserNameChange={handleChangeUserName}
           onGetApi={() => {return jitsiRef.current?.getApi()}} 
-
+          
+          userName={userName}
 
           onForceJoin={()=>handleChangeRoom("test" + Date.now())}
           onForceQuit={()=>jitsiRef.current?.leaveRoom()}
