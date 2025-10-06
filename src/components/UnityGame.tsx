@@ -14,14 +14,14 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
 
     const fullscreenContainerRef = useRef<HTMLDivElement>(null);
 
-    //const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/....";
-    const baseUnity = "UnityBuild/Build/";
+    const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
+    //const baseUnity = "UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
-        dataUrl: baseUnity + buildName + ".data.gz",
-        frameworkUrl: baseUnity + buildName + ".framework.js.gz",
-        codeUrl: baseUnity + buildName + ".wasm.gz",
+        dataUrl: baseUnity + buildName + ".data",
+        frameworkUrl: baseUnity + buildName + ".framework.js",
+        codeUrl: baseUnity + buildName + ".wasm",
     })
 
 

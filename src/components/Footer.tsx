@@ -192,18 +192,7 @@ function Footer({
         >
           Partage
         </Button>
-        <Button
-          className="h-full px-2 mx-2 bg-MainGreenMAM"
-          onClick={onForceJoin}
-        >
-          Force Join
-        </Button>
-        <Button
-          className="h-full px-2 mx-2 bg-MainGreenMAM"
-          onClick={onForceQuit}
-        >
-          Quitter
-        </Button>
+
 
       </div>
     </div>
