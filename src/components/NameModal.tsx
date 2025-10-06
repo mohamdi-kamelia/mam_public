@@ -15,8 +15,9 @@ import { useState } from "react";
 
 export function NameModal({userName, onUserNameChange} : {userName : string, onUserNameChange : (newUserName : string ) => void }) {
 
-    let temp = userName;
-    const [isOpen, setIsOpen] = useState<boolean>(true);
+  let temp = userName;
+  const [isOpen, setIsOpen] = useState<boolean>(true);
+
 
 
   return (

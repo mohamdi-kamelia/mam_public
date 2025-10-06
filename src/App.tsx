@@ -41,7 +41,7 @@ function App() {
         </div>
 
         <div className=" relative flex-4/5 items-center justify-center bg-gray-100">
-          <UnityGame onChangeJitsiRoom={handleChangeRoom} />
+          <UnityGame onChangeJitsiRoom={handleChangeRoom}/>
           <div className='absolute bottom-2 left-0 w-full h-30 '>
           </div>
         </div>

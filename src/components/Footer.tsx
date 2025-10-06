@@ -1,14 +1,11 @@
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
-import EventEmitter from "events";
 import { Mic, MicOff, Camera, CameraOff, ChevronUp } from "lucide-react";
 import { useState, useEffect } from "react";
 import { NameModal } from "./NameModal";
@@ -115,7 +112,7 @@ function Footer({
 
   return (
     <div className="h-15 flex p-2">
-      <NameModal userName={userName != null ? userName : ""} onUserNameChange={OnUserNameChange}></NameModal>
+      <NameModal userName={userName != null ? userName : ""} onUserNameChange={OnUserNameChange} />
 
 
       <div className="flex px-3">

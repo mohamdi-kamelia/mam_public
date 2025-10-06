@@ -4,15 +4,13 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { useEffect, useCallback, useState, useRef } from 'react';
 
-function UnityGame({onChangeJitsiRoom}) {
+function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) => void}) {
 
-    const [projectName, SetProjectName] = useState("");
-    const [projectVersion, SetProjectVersion] = useState("");
-    const [isMobile, setIsMobile] = useState(false);
+    const [isMobile, setIsMobile] = useState<boolean>(false);
 
-    const [isCheck, setIsCheck] = useState(false);
-    const [videoUrl, setVideoUrl] = useState("");
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isCheck, setIsCheck] = useState<boolean>(false);
+    const [videoUrl, setVideoUrl] = useState<string>("");
+    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
     const fullscreenContainerRef = useRef<HTMLDivElement>(null);
 
@@ -21,16 +19,11 @@ function UnityGame({onChangeJitsiRoom}) {
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
-        dataUrl: baseUnity + buildName + ".data",
-        frameworkUrl: baseUnity + buildName + ".framework.js",
-        codeUrl: baseUnity + buildName + ".wasm",
+        dataUrl: baseUnity + buildName + ".data.gz",
+        frameworkUrl: baseUnity + buildName + ".framework.js.gz",
+        codeUrl: baseUnity + buildName + ".wasm.gz",
     })
 
-    const handleGetData = useCallback((...parameters: any[]) => {
-        const [projectName, projectVersion] = parameters as [string, string];
-        SetProjectName(projectName || "");
-        SetProjectVersion(projectVersion || "");
-    }, []);
 
     const handleCloseTVModal = useCallback(() => {
         console.log("Close TV Modal signal received from Unity");
@@ -58,12 +51,6 @@ function UnityGame({onChangeJitsiRoom}) {
 
     const loadingPercentage = Math.round(loadingProgression * 100);
 
-    useEffect(() => {
-        addEventListener("GetData", handleGetData);
-        return () => {
-            removeEventListener("GetData", handleGetData);
-        };
-    }, [addEventListener, removeEventListener, handleGetData]);
 
     useEffect(() => {
         addEventListener("ReceiveTVInteraction", handleReceiveTVInteraction);
@@ -108,19 +95,6 @@ function UnityGame({onChangeJitsiRoom}) {
         }
 
     }, [isCheck])
-
-    // Function to handle fullscreen request for the container
-    const handleFullscreen = () => {
-        if (fullscreenContainerRef.current) {
-            if (!document.fullscreenElement) {
-                fullscreenContainerRef.current.requestFullscreen().catch(err => {
-                    alert(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
-                });
-            } else {
-                document.exitFullscreen();
-            }
-        }
-    };
 
     const closeModal = () => {
         setIsModalOpen(false);
@@ -167,8 +141,10 @@ function UnityGame({onChangeJitsiRoom}) {
         };
     }, [addEventListener, removeEventListener, handleJoinRoom, handleExitRoom]);
 
+
+
     return (
-        <div className=" flex flex-col place-self-center bg-gradient-to-br from-[#212952] to-[#a9bcdb] bg-[url(/images/header_background.png)] bg-cover h-full w-full">
+        <div className="flex flex-col place-self-center bg-gradient-to-br from-[#212952] to-[#a9bcdb] bg-[url(/images/header_background.png)] bg-cover h-full w-full">
             <div className='  py-2 w-full flex items-center px-4 '>
                 <div className='w-full'>
                     <h3 className='text-lg text-SecondaryGreenMAM text-center'>Salle principale</h3>
@@ -193,10 +169,11 @@ function UnityGame({onChangeJitsiRoom}) {
                 className={`relative flex-grow ${!isLoaded ? "hidden" : "block"}`} // Hidden while loading, then block
                 >
                 <Unity
+                    id="unity-canvas"
                     unityProvider={unityProvider}
                     // Unity canvas should fill this parent container
-                    className="absolute inset-0 w-full h-full" 
-
+                    className="absolute inset-0 w-full h-full " 
+                    tabIndex={0}
                 />
 
 
