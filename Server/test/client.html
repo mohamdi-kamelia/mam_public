@@ -103,7 +103,7 @@
             playerState.skin = skin;
             updatePlayerState();
 
-            ws = new WebSocket('ws://localhost:8080/ws');
+            ws = new WebSocket('ws://localhost:8080/ws?world=theater');
 
             ws.onopen = function() {
                 log("WebSocket connected");

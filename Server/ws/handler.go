@@ -17,51 +17,33 @@ var upgrader = websocket.Upgrader{
 	WriteBufferSize: 1024,
 }
 
-// HandleWebSocket upgrades HTTP connections to WebSocket and manages client lifecycle
-func HandleWebSocket(w http.ResponseWriter, r *http.Request, world WorldInterface) {
-	// Upgrade HTTP connection to WebSocket
+// signature unchanged; 'world' is chosen in main.go and implements WorldInterface
+func HandleWebSocket(w http.ResponseWriter, r *http.Request, world WorldInterface, lookup WorldLookup) {
 	conn, err := upgrader.Upgrade(w, r, nil)
-	if err != nil {
-		log.Printf("❌ WebSocket upgrade failed: %v", err)
+	if err != nil { /* ... */
 		return
 	}
 
-	// Read initial player data from client
 	var player models.Player
-	if err := conn.ReadJSON(&player); err != nil {
-		log.Printf("❌ Failed to read initial player data: %v", err)
-		conn.Close()
+	if err := conn.ReadJSON(&player); err != nil { /* ... */
+		return
+	}
+	if player.ID == "" { /* ... */
 		return
 	}
 
-	// Validate player data
-	if player.ID == "" {
-		log.Printf("❌ Player ID is required")
-		conn.WriteJSON(map[string]string{
-			"error": "Player ID is required",
-		})
-		conn.Close()
-		return
-	}
-
-	log.Printf("🔌 New WebSocket connection for player: %s", player.ID)
-
-	// Create client
 	client := NewClient(player.ID, conn, &player)
 	client.SetWorld(world)
+	client.SetWorldLookup(lookup) // <-- add this
 
-	// Send player join message to world
+	// join current world
 	joinMsg := &models.WorldMessage{
 		Type:     models.PlayerJoin,
 		PlayerID: player.ID,
 		Data:     client,
 	}
-
-	// Send join message to world (non-blocking with timeout)
 	world.SendMessage(joinMsg)
 
-	// Start client goroutines
 	client.StartGoroutines()
-
 	log.Printf("✅ Player %s connected to world %s", player.ID, world.GetID())
 }

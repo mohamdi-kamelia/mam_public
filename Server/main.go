@@ -10,20 +10,23 @@ import (
 	"syscall"
 )
 
+type lookupAdapter struct{ m *worldmanager.Manager }
+func (a lookupAdapter) GetOrCreate(id string) ws.WorldInterface {
+    return a.m.GetOrCreate(id) // *world.World implements ws.WorldInterface already
+}
+
 func main() {
 	log.Println("🚀 Starting MAM Server...")
 
-	// Create a world manager (many worlds; each world is a goroutine with its own channel).
 	manager := worldmanager.NewManager()
+    adapter := lookupAdapter{m: manager}
 
-	// WebSocket endpoint: choose a world with ?world=<id> (defaults to "main_world")
-	http.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
-		worldID := r.URL.Query().Get("world")
-		if worldID == "" {
-			worldID = "main_world"
-		}
-		ws.HandleWebSocket(w, r, manager.GetOrCreate(worldID))
-	})
+    http.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
+        worldID := r.URL.Query().Get("world")
+        if worldID == "" { worldID = "main_world" }
+        chosen := manager.GetOrCreate(worldID)
+        ws.HandleWebSocket(w, r, chosen, adapter) // pass both
+    })
 
 	// Health check
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {

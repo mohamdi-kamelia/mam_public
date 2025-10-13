@@ -1,6 +1,7 @@
 package ws
 
 import (
+	"encoding/json"
 	"log"
 	"mam-server/models"
 	"mam-server/utils"
@@ -16,13 +17,18 @@ type WorldInterface interface {
 	GetID() string
 }
 
+type WorldLookup interface {
+	GetOrCreate(id string) WorldInterface
+}
+
 // Client represents a WebSocket connection to a player
 type Client struct {
-	ID     string
-	Conn   *websocket.Conn
-	Send   chan []byte    // Channel for outgoing messages to this client
-	Player *models.Player // Current player state
-	World  WorldInterface // Interface to send messages to world
+	ID          string
+	Conn        *websocket.Conn
+	Send        chan []byte    // Channel for outgoing messages to this client
+	Player      *models.Player // Current player state
+	World       WorldInterface // Interface to send messages to world
+	WorldFinder WorldLookup    // Interface to find or create worlds
 }
 
 // NewClient creates a new client instance
@@ -39,6 +45,9 @@ func NewClient(id string, conn *websocket.Conn, player *models.Player) *Client {
 func (c *Client) SetWorld(world WorldInterface) {
 	c.World = world
 }
+
+// SetWorldLookup assigns a world lookup interface to this client
+func (c *Client) SetWorldLookup(lu WorldLookup) { c.WorldFinder = lu }
 
 // StartGoroutines starts the read and write goroutines for this client
 func (c *Client) StartGoroutines() {
@@ -100,7 +109,7 @@ func (c *Client) readPump() {
 	}()
 
 	// Set read limits and timeouts
-	c.Conn.SetReadLimit(512)
+	c.Conn.SetReadLimit(4096)
 	c.Conn.SetReadDeadline(time.Now().Add(60 * time.Second))
 
 	// Handle pong messages (response to our pings)
@@ -128,18 +137,67 @@ func (c *Client) readPump() {
 
 // handleMessage processes messages received from the WebSocket
 func (c *Client) handleMessage(raw map[string]interface{}) {
-	// Check if this is a player position/rotation update
+	// 1) World change request
+	if t, ok := raw["type"].(string); ok && t == "change_world" {
+		target, _ := raw["target"].(string)
+		if target == "" || c.WorldFinder == nil {
+			log.Printf("⚠️ change_world missing target or lookup for client %s", c.ID)
+			return
+		}
+
+		// optional spawn info
+		if p, ok := raw["position"].(map[string]interface{}); ok {
+			_ = utils.MapToStruct(p, &c.Player.Position)
+		}
+		if r, ok := raw["rotation"].(map[string]interface{}); ok {
+			_ = utils.MapToStruct(r, &c.Player.Rotation)
+		}
+		if s, ok := raw["skin"].(string); ok {
+			c.Player.Skin = s
+		}
+		if a, ok := raw["animationState"].(string); ok {
+			c.Player.AnimationState = a
+		}
+
+		// 1) Leave old world (notify via channel)
+		if c.World != nil {
+			leave := &models.WorldMessage{Type: models.PlayerLeave, PlayerID: c.ID}
+			c.World.SendMessage(leave) // async, single-writer world will clean up
+		}
+
+		// 2) Switch to new world
+		newWorld := c.WorldFinder.GetOrCreate(target)
+		c.SetWorld(newWorld)
+
+		// 3) Join new world (sends existing players to this client, broadcasts me to others)
+		join := &models.WorldMessage{
+			Type:     models.PlayerJoin,
+			PlayerID: c.ID,
+			Data:     c, // world expects *ws.Client on PlayerJoin
+		}
+		newWorld.SendMessage(join)
+
+		// 4) (Optional) Send a small ack so Unity can resume movement
+		ack := map[string]interface{}{"type": "world_change", "world": target, "status": "ok"}
+		if b, err := json.Marshal(ack); err == nil {
+			select {
+			case c.Send <- b:
+			default:
+			}
+		}
+
+		log.Printf("🔁 Client %s moved to world %s", c.ID, target)
+		return
+	}
+
+	// 2) Player position/rotation update (your existing logic)
 	if raw["id"] == c.ID && raw["position"] != nil {
 		var player models.Player
 		if err := utils.MapToStruct(raw, &player); err != nil {
 			log.Printf("❌ Error parsing player update from %s: %v", c.ID, err)
 			return
 		}
-
-		// Update local player state
 		c.Player = &player
-
-		// Send update to world
 		if c.World != nil {
 			msg := &models.WorldMessage{
 				Type:     models.PlayerUpdate,
@@ -151,7 +209,6 @@ func (c *Client) handleMessage(raw map[string]interface{}) {
 		return
 	}
 
-	// Log unknown message types for debugging
 	log.Printf("🔍 Unknown message from client %s: %v", c.ID, raw)
 }
 
