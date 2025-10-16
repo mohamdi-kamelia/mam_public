@@ -155,8 +155,8 @@ func (c *Client) handleMessage(raw map[string]interface{}) {
 		if s, ok := raw["skin"].(string); ok {
 			c.Player.Skin = s
 		}
-		if a, ok := raw["animationState"].(string); ok {
-			c.Player.AnimationState = a
+		if a, ok := raw["animationState"].(float64); ok {
+			c.Player.AnimationState = uint8(a)
 		}
 
 		// 1) Leave old world (notify via channel)
