@@ -10,8 +10,6 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-// WorldInterface allows client to send messages to world without direct dependency
-// This breaks the circular import between ws and world packages
 type WorldInterface interface {
 	SendMessage(msg *models.WorldMessage)
 	GetID() string
@@ -21,43 +19,36 @@ type WorldLookup interface {
 	GetOrCreate(id string) WorldInterface
 }
 
-// Client represents a WebSocket connection to a player
 type Client struct {
 	ID          string
 	Conn        *websocket.Conn
-	Send        chan []byte    // Channel for outgoing messages to this client
-	Player      *models.Player // Current player state
-	World       WorldInterface // Interface to send messages to world
-	WorldFinder WorldLookup    // Interface to find or create worlds
+	Send        chan []byte
+	Player      *models.Player
+	World       WorldInterface
+	WorldFinder WorldLookup
 }
 
-// NewClient creates a new client instance
 func NewClient(id string, conn *websocket.Conn, player *models.Player) *Client {
 	return &Client{
 		ID:     id,
 		Conn:   conn,
-		Send:   make(chan []byte, 256), // Buffered channel for outgoing messages
+		Send:   make(chan []byte, 256),
 		Player: player,
 	}
 }
 
-// SetWorld assigns a world to this client
 func (c *Client) SetWorld(world WorldInterface) {
 	c.World = world
 }
 
-// SetWorldLookup assigns a world lookup interface to this client
 func (c *Client) SetWorldLookup(lu WorldLookup) { c.WorldFinder = lu }
 
-// StartGoroutines starts the read and write goroutines for this client
 func (c *Client) StartGoroutines() {
 	go c.writePump()
 	go c.readPump()
 }
 
-// writePump handles sending messages from the Send channel to the WebSocket
 func (c *Client) writePump() {
-	// Ticker for ping messages to keep connection alive
 	ticker := time.NewTicker(54 * time.Second)
 	defer func() {
 		ticker.Stop()
@@ -67,23 +58,16 @@ func (c *Client) writePump() {
 	for {
 		select {
 		case message, ok := <-c.Send:
-			// Set write deadline
 			c.Conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
-
 			if !ok {
-				// Send channel was closed
 				c.Conn.WriteMessage(websocket.CloseMessage, []byte{})
 				return
 			}
-
-			// Send the message
 			if err := c.Conn.WriteMessage(websocket.TextMessage, message); err != nil {
 				log.Printf("❌ Write error for client %s: %v", c.ID, err)
 				return
 			}
-
 		case <-ticker.C:
-			// Send ping to keep connection alive
 			c.Conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
 			if err := c.Conn.WriteMessage(websocket.PingMessage, nil); err != nil {
 				log.Printf("❌ Ping error for client %s: %v", c.ID, err)
@@ -93,10 +77,8 @@ func (c *Client) writePump() {
 	}
 }
 
-// readPump handles reading messages from the WebSocket
 func (c *Client) readPump() {
 	defer func() {
-		// When this goroutine exits, notify world that player is leaving
 		if c.World != nil {
 			msg := &models.WorldMessage{
 				Type:     models.PlayerLeave,
@@ -108,17 +90,13 @@ func (c *Client) readPump() {
 		c.Conn.Close()
 	}()
 
-	// Set read limits and timeouts
 	c.Conn.SetReadLimit(4096)
 	c.Conn.SetReadDeadline(time.Now().Add(60 * time.Second))
-
-	// Handle pong messages (response to our pings)
 	c.Conn.SetPongHandler(func(string) error {
 		c.Conn.SetReadDeadline(time.Now().Add(60 * time.Second))
 		return nil
 	})
 
-	// Main read loop
 	for {
 		var raw map[string]interface{}
 		if err := c.Conn.ReadJSON(&raw); err != nil {
@@ -129,13 +107,10 @@ func (c *Client) readPump() {
 			}
 			break
 		}
-
-		// Process the received message
 		c.handleMessage(raw)
 	}
 }
 
-// handleMessage processes messages received from the WebSocket
 func (c *Client) handleMessage(raw map[string]interface{}) {
 	// 1) World change request
 	if t, ok := raw["type"].(string); ok && t == "change_world" {
@@ -145,7 +120,6 @@ func (c *Client) handleMessage(raw map[string]interface{}) {
 			return
 		}
 
-		// optional spawn info
 		if p, ok := raw["position"].(map[string]interface{}); ok {
 			_ = utils.MapToStruct(p, &c.Player.Position)
 		}
@@ -159,25 +133,21 @@ func (c *Client) handleMessage(raw map[string]interface{}) {
 			c.Player.AnimationState = uint8(a)
 		}
 
-		// 1) Leave old world (notify via channel)
 		if c.World != nil {
 			leave := &models.WorldMessage{Type: models.PlayerLeave, PlayerID: c.ID}
-			c.World.SendMessage(leave) // async, single-writer world will clean up
+			c.World.SendMessage(leave)
 		}
 
-		// 2) Switch to new world
 		newWorld := c.WorldFinder.GetOrCreate(target)
 		c.SetWorld(newWorld)
 
-		// 3) Join new world (sends existing players to this client, broadcasts me to others)
 		join := &models.WorldMessage{
 			Type:     models.PlayerJoin,
 			PlayerID: c.ID,
-			Data:     c, // world expects *ws.Client on PlayerJoin
+			Data:     c,
 		}
 		newWorld.SendMessage(join)
 
-		// 4) (Optional) Send a small ack so Unity can resume movement
 		ack := map[string]interface{}{"type": "world_change", "world": target, "status": "ok"}
 		if b, err := json.Marshal(ack); err == nil {
 			select {
@@ -186,11 +156,32 @@ func (c *Client) handleMessage(raw map[string]interface{}) {
 			}
 		}
 
-		log.Printf("🔁 Client %s moved to world %s", c.ID, target)
+		log.Printf("🚪 Client %s moved to world %s", c.ID, target)
 		return
 	}
 
-	// 2) Player position/rotation update (your existing logic)
+	// 2) Chair occupancy update
+	if t, ok := raw["type"].(string); ok && t == "chair_sit" {
+		chairUID, _ := raw["chairUID"].(string)
+		isOccupied, _ := raw["isOccupied"].(bool)
+
+		if chairUID != "" && c.World != nil {
+			chairState := &models.ChairState{
+				ChairUID:   chairUID,
+				PlayerID:   c.ID,
+				IsOccupied: isOccupied,
+			}
+			msg := &models.WorldMessage{
+				Type:     models.ChairOccupancy,
+				PlayerID: c.ID,
+				Data:     chairState,
+			}
+			c.World.SendMessage(msg)
+		}
+		return
+	}
+
+	// 3) Player position/rotation update
 	if raw["id"] == c.ID && raw["position"] != nil {
 		var player models.Player
 		if err := utils.MapToStruct(raw, &player); err != nil {
@@ -209,10 +200,9 @@ func (c *Client) handleMessage(raw map[string]interface{}) {
 		return
 	}
 
-	log.Printf("🔍 Unknown message from client %s: %v", c.ID, raw)
+	log.Printf("📝 Unknown message from client %s: %v", c.ID, raw)
 }
 
-// Close gracefully closes the client connection
 func (c *Client) Close() {
 	close(c.Send)
 }
