@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { useEffect, useCallback, useState, useRef } from 'react';
 
-function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) => void}) {
+function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onChangeJitsiRoom: (newRoom: string) => void, conferenceUrl?: string}) {
 
     const [isMobile, setIsMobile] = useState<boolean>(false);
 
@@ -148,10 +148,21 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
     // Conference iframe handlers
     const handleJoinConference = useCallback((conferenceLink: string) => {
         console.log("Join Conference received from Unity:", conferenceLink);
-        setConferenceUrl(conferenceLink);
+        console.log("Web conference URL prop:", webConferenceUrl);
+        
+        // Use web-provided conference URL if available and not empty, otherwise use Unity's URL
+        const urlToUse = (webConferenceUrl && webConferenceUrl.trim() !== "") ? webConferenceUrl : conferenceLink;
+        console.log("Using conference URL:", urlToUse, (webConferenceUrl && webConferenceUrl.trim() !== "") ? "(from web prop)" : "(from Unity)");
+        
+        if (!urlToUse || urlToUse.trim() === "") {
+            console.error("ERROR: No valid conference URL provided! Unity URL:", conferenceLink, "Web URL:", webConferenceUrl);
+            return; // Don't activate iframe if no valid URL
+        }
+        
+        setConferenceUrl(urlToUse);
         setIsConferenceActive(true);
         setIsConferenceFullscreen(false); // Start with mini mode
-    }, []);
+    }, [webConferenceUrl]);
 
     const handleLeaveConference = useCallback(() => {
         console.log("Leave Conference received from Unity");
@@ -208,7 +219,7 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
         <div className="flex flex-col place-self-center bg-gradient-to-br from-[#212952] to-[#a9bcdb] bg-[url(/images/header_background.png)] bg-cover h-full w-full">
             <div className='  py-2 w-full flex items-center px-4 '>
                 <div className='w-full'>
-                    <h3 className='text-lg text-SecondaryGreenMAM text-center'>Salle principale</h3>
+                    <h3 className='text-lg text-SecondaryGreenMAM text-center'>TestMAMLAB</h3>
                 </div>
             </div>
 
@@ -271,7 +282,7 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
                 )}
 
                 {/* Conference iframe - Single instance that repositions based on fullscreen state */}
-                {isConferenceActive && (
+                {isConferenceActive && conferenceUrl && conferenceUrl.trim() !== "" && (
                     <div 
                         className={`absolute transition-all duration-300 ${
                             isConferenceFullscreen 
@@ -287,10 +298,12 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
                                     : 'w-full h-full rounded-lg shadow-2xl border-2 border-gray-600'
                             }`}>
                                 <iframe
+                                    key={conferenceUrl}
                                     src={conferenceUrl}
                                     className="w-full h-full"
                                     allow="camera; microphone; fullscreen; display-capture; autoplay"
                                     allowFullScreen
+                                    title="Conference Stream"
                                 />
                             </div>
                             
@@ -301,7 +314,7 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
                                         onClick={handleCloseConferenceFullscreen}
                                         className="bg-red-600 text-white hover:bg-red-700 px-8 py-3 rounded font-semibold text-lg"
                                     >
-                                        Fermer (Se lever)
+                                        F pour Fermer (Se lever)
                                     </Button>
                                 </div>
                             )}
