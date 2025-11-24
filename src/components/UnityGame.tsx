@@ -16,7 +16,7 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
 
     // Hello
     const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
-    //const baseUnity = "UnityBuild/Build/";
+    ///const baseUnity = "UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
