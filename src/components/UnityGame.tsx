@@ -270,24 +270,22 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
                     </div>
                 )}
 
-                {/* Conference iframe - Mini mode (bottom right) */}
-                {isConferenceActive && !isConferenceFullscreen && (
-                    <div className="absolute bottom-4 right-4 w-[400px] h-[300px] bg-black rounded-lg shadow-2xl overflow-hidden z-40 border-2 border-gray-600">
-                        <iframe
-                            src={conferenceUrl}
-                            className="w-full h-full"
-                            allow="camera; microphone; fullscreen; display-capture; autoplay"
-                            allowFullScreen
-                        />
-                    </div>
-                )}
-
-                {/* Conference iframe - Fullscreen mode */}
-                {isConferenceActive && isConferenceFullscreen && (
-                    <div className="absolute inset-0 flex items-center justify-center z-50 bg-black bg-opacity-90">
-                        <div className="w-full h-full flex flex-col p-4">
-                            {/* iframe takes most of the space */}
-                            <div className="flex-grow w-full bg-black rounded-lg overflow-hidden mb-4">
+                {/* Conference iframe - Single instance that repositions based on fullscreen state */}
+                {isConferenceActive && (
+                    <div 
+                        className={`absolute transition-all duration-300 ${
+                            isConferenceFullscreen 
+                                ? 'inset-0 z-50 bg-black bg-opacity-90' 
+                                : 'bottom-4 right-4 w-[400px] h-[300px] z-40'
+                        }`}
+                    >
+                        <div className={`w-full h-full flex flex-col ${isConferenceFullscreen ? 'p-4' : ''}`}>
+                            {/* iframe container */}
+                            <div className={`bg-black overflow-hidden ${
+                                isConferenceFullscreen 
+                                    ? 'flex-grow rounded-lg mb-4' 
+                                    : 'w-full h-full rounded-lg shadow-2xl border-2 border-gray-600'
+                            }`}>
                                 <iframe
                                     src={conferenceUrl}
                                     className="w-full h-full"
@@ -296,15 +294,17 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
                                 />
                             </div>
                             
-                            {/* Close button */}
-                            <div className="w-full flex justify-center">
-                                <Button
-                                    onClick={handleCloseConferenceFullscreen}
-                                    className="bg-red-600 text-white hover:bg-red-700 px-8 py-3 rounded font-semibold text-lg"
-                                >
-                                    Fermer (Se lever)
-                                </Button>
-                            </div>
+                            {/* Close button - only visible in fullscreen */}
+                            {isConferenceFullscreen && (
+                                <div className="w-full flex justify-center">
+                                    <Button
+                                        onClick={handleCloseConferenceFullscreen}
+                                        className="bg-red-600 text-white hover:bg-red-700 px-8 py-3 rounded font-semibold text-lg"
+                                    >
+                                        Fermer (Se lever)
+                                    </Button>
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}
