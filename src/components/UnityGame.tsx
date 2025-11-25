@@ -18,8 +18,8 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
 
     const fullscreenContainerRef = useRef<HTMLDivElement>(null);
 
-    //const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
-    const baseUnity = "/UnityBuild/Build/";
+    const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
+    //const baseUnity = "/UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
@@ -271,7 +271,7 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
         <div className="flex flex-col place-self-center bg-gradient-to-br from-[#212952] to-[#a9bcdb] bg-[url(/images/header_background.png)] bg-cover h-full w-full">
             <div className='  py-2 w-full flex items-center px-4 '>
                 <div className='w-full'>
-                    <h3 className='text-lg text-SecondaryGreenMAM text-center'>Salle principale</h3>
+                    <h3 className='text-lg text-SecondaryGreenMAM text-center'>Bienvenu dans la Maison des Mathématiques Virtuelles !</h3>
                 </div>
             </div>
 
