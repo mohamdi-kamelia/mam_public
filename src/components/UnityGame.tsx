@@ -101,17 +101,23 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
     }, [isCheck])
 
     const closeModal = () => {
-        setIsModalOpen(false);
-        setVideoUrl("");
-
+        console.log("Close TV modal button clicked - telling Unity to close TV interaction");
+        
         if (isLoaded && UNSAFE__unityInstance) {
+            // Tell Unity to close the TV interaction, which will:
+            // 1. Close the modal
+            // 2. Transition camera back
+            // 3. Call CloseTVModal back to web to actually close the UI
             UNSAFE__unityInstance.SendMessage(
                 "WebInteraction",
-                "NotifyTVModalClosed"
+                "CloseTVInteraction"
             );
-            console.log("Sent NotifyTVModalClosed message to Unity.");
+            console.log("Sent CloseTVInteraction message to Unity.");
         } else {
-            console.warn("Unity instance not ready, cannot send NotifyTVModalClosed message.");
+            console.warn("Unity instance not ready, cannot send CloseTVInteraction message.");
+            // Fallback: just close the modal on web side
+            setIsModalOpen(false);
+            setVideoUrl("");
         }
     };
 
@@ -150,15 +156,54 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
         console.log("Join Conference received from Unity:", conferenceLink);
         console.log("Web conference URL prop:", webConferenceUrl);
         
-        // Use web-provided conference URL if available and not empty, otherwise use Unity's URL
-        const urlToUse = (webConferenceUrl && webConferenceUrl.trim() !== "") ? webConferenceUrl : conferenceLink;
-        console.log("Using conference URL:", urlToUse, (webConferenceUrl && webConferenceUrl.trim() !== "") ? "(from web prop)" : "(from Unity)");
-        
-        if (!urlToUse || urlToUse.trim() === "") {
-            console.error("ERROR: No valid conference URL provided! Unity URL:", conferenceLink, "Web URL:", webConferenceUrl);
-            return; // Don't activate iframe if no valid URL
+        // Check if webConferenceUrl is literally the string "conferenceUrl" (coding error)
+        if (webConferenceUrl === "conferenceUrl") {
+            console.error("ERROR: conferenceUrl prop is the literal string 'conferenceUrl'!");
+            console.error("This means you're passing conferenceUrl=\"conferenceUrl\" instead of conferenceUrl={conferenceUrl}");
+            console.error("Falling back to Unity's URL:", conferenceLink);
+            // Treat it as if no web URL was provided
+            const urlToUse = conferenceLink;
+            
+            const isValidUrl = urlToUse && 
+                              urlToUse.trim() !== "" && 
+                              urlToUse !== "conferenceLink" &&
+                              (urlToUse.startsWith("http://") || urlToUse.startsWith("https://"));
+            
+            if (!isValidUrl) {
+                console.error("ERROR: Unity URL is also invalid:", urlToUse);
+                setIsConferenceActive(false);
+                return;
+            }
+            
+            console.log("✓ Using Unity's URL:", urlToUse);
+            setConferenceUrl(urlToUse);
+            setIsConferenceActive(true);
+            setIsConferenceFullscreen(false);
+            return;
         }
         
+        // Use web-provided conference URL if available and not empty, otherwise use Unity's URL
+        const urlToUse = (webConferenceUrl && webConferenceUrl.trim() !== "") ? webConferenceUrl : conferenceLink;
+        console.log("URL to use (before validation):", urlToUse, (webConferenceUrl && webConferenceUrl.trim() !== "") ? "(from web prop)" : "(from Unity)");
+        
+        // Validate the URL
+        const isValidUrl = urlToUse && 
+                          urlToUse.trim() !== "" && 
+                          urlToUse !== "conferenceLink" && // Not the placeholder variable name
+                          (urlToUse.startsWith("http://") || urlToUse.startsWith("https://"));
+        
+        if (!isValidUrl) {
+            console.error("ERROR: Invalid or missing conference URL!");
+            console.error("  - Unity provided:", conferenceLink);
+            console.error("  - Web provided:", webConferenceUrl);
+            console.error("  - Final URL:", urlToUse);
+            console.error("  - Iframe will NOT be shown");
+            // Don't activate the iframe
+            setIsConferenceActive(false);
+            return;
+        }
+        
+        console.log("✓ Valid conference URL:", urlToUse);
         setConferenceUrl(urlToUse);
         setIsConferenceActive(true);
         setIsConferenceFullscreen(false); // Start with mini mode
@@ -170,6 +215,13 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
         setIsConferenceFullscreen(false);
         setConferenceUrl("");
     }, []);
+
+    // Debug effect to track conferenceUrl changes
+    useEffect(() => {
+        console.log("Conference URL state changed to:", conferenceUrl);
+        console.log("Is conference active:", isConferenceActive);
+        console.log("Should render iframe:", isConferenceActive && conferenceUrl && conferenceUrl.trim() !== "");
+    }, [conferenceUrl, isConferenceActive]);
 
     const handleShowConference = useCallback(() => {
         console.log("Show Conference (fullscreen) received from Unity");
@@ -219,7 +271,7 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
         <div className="flex flex-col place-self-center bg-gradient-to-br from-[#212952] to-[#a9bcdb] bg-[url(/images/header_background.png)] bg-cover h-full w-full">
             <div className='  py-2 w-full flex items-center px-4 '>
                 <div className='w-full'>
-                    <h3 className='text-lg text-SecondaryGreenMAM text-center'>TestMAMLAB</h3>
+                    <h3 className='text-lg text-SecondaryGreenMAM text-center'>Salle principale</h3>
                 </div>
             </div>
 
@@ -314,7 +366,7 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
                                         onClick={handleCloseConferenceFullscreen}
                                         className="bg-red-600 text-white hover:bg-red-700 px-8 py-3 rounded font-semibold text-lg"
                                     >
-                                        F pour Fermer (Se lever)
+                                        Fermer (Se lever)
                                     </Button>
                                 </div>
                             )}
