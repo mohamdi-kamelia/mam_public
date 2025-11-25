@@ -47,7 +47,7 @@ function App() {
           <div className=" relative flex-4/5 items-center justify-center bg-gray-100">
             <UnityGame 
               onChangeJitsiRoom={handleChangeRoom}
-              conferenceUrl={"https://www.youtube.com/embed/CVf2OI-3-Ng?autoplay=1"}
+              conferenceUrl={"https://www.youtube.com/embed/M9Dvh_AuB6Y?autoplay=1"}
             />
             <div className='absolute bottom-2 left-0 w-full h-30 '>
             </div>
