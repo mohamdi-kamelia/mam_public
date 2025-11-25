@@ -1,10 +1,9 @@
-
 import { Unity, useUnityContext } from 'react-unity-webgl';
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { useEffect, useCallback, useState, useRef } from 'react';
 
-function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) => void}) {
+function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onChangeJitsiRoom: (newRoom: string) => void, conferenceUrl?: string}) {
 
     const [isMobile, setIsMobile] = useState<boolean>(false);
 
@@ -12,10 +11,15 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
     const [videoUrl, setVideoUrl] = useState<string>("");
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
+    // Conference iframe states
+    const [conferenceUrl, setConferenceUrl] = useState<string>("");
+    const [isConferenceActive, setIsConferenceActive] = useState<boolean>(false);
+    const [isConferenceFullscreen, setIsConferenceFullscreen] = useState<boolean>(false);
+
     const fullscreenContainerRef = useRef<HTMLDivElement>(null);
 
     const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
-    //const baseUnity = "UnityBuild/Build/";
+    //const baseUnity = "/UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
@@ -97,17 +101,23 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
     }, [isCheck])
 
     const closeModal = () => {
-        setIsModalOpen(false);
-        setVideoUrl("");
-
+        console.log("Close TV modal button clicked - telling Unity to close TV interaction");
+        
         if (isLoaded && UNSAFE__unityInstance) {
+            // Tell Unity to close the TV interaction, which will:
+            // 1. Close the modal
+            // 2. Transition camera back
+            // 3. Call CloseTVModal back to web to actually close the UI
             UNSAFE__unityInstance.SendMessage(
                 "WebInteraction",
-                "NotifyTVModalClosed"
+                "CloseTVInteraction"
             );
-            console.log("Sent NotifyTVModalClosed message to Unity.");
+            console.log("Sent CloseTVInteraction message to Unity.");
         } else {
-            console.warn("Unity instance not ready, cannot send NotifyTVModalClosed message.");
+            console.warn("Unity instance not ready, cannot send CloseTVInteraction message.");
+            // Fallback: just close the modal on web side
+            setIsModalOpen(false);
+            setVideoUrl("");
         }
     };
 
@@ -141,13 +151,127 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
         };
     }, [addEventListener, removeEventListener, handleJoinRoom, handleExitRoom]);
 
+    // Conference iframe handlers
+    const handleJoinConference = useCallback((conferenceLink: string) => {
+        console.log("Join Conference received from Unity:", conferenceLink);
+        console.log("Web conference URL prop:", webConferenceUrl);
+        
+        // Check if webConferenceUrl is literally the string "conferenceUrl" (coding error)
+        if (webConferenceUrl === "conferenceUrl") {
+            console.error("ERROR: conferenceUrl prop is the literal string 'conferenceUrl'!");
+            console.error("This means you're passing conferenceUrl=\"conferenceUrl\" instead of conferenceUrl={conferenceUrl}");
+            console.error("Falling back to Unity's URL:", conferenceLink);
+            // Treat it as if no web URL was provided
+            const urlToUse = conferenceLink;
+            
+            const isValidUrl = urlToUse && 
+                              urlToUse.trim() !== "" && 
+                              urlToUse !== "conferenceLink" &&
+                              (urlToUse.startsWith("http://") || urlToUse.startsWith("https://"));
+            
+            if (!isValidUrl) {
+                console.error("ERROR: Unity URL is also invalid:", urlToUse);
+                setIsConferenceActive(false);
+                return;
+            }
+            
+            console.log("✓ Using Unity's URL:", urlToUse);
+            setConferenceUrl(urlToUse);
+            setIsConferenceActive(true);
+            setIsConferenceFullscreen(false);
+            return;
+        }
+        
+        // Use web-provided conference URL if available and not empty, otherwise use Unity's URL
+        const urlToUse = (webConferenceUrl && webConferenceUrl.trim() !== "") ? webConferenceUrl : conferenceLink;
+        console.log("URL to use (before validation):", urlToUse, (webConferenceUrl && webConferenceUrl.trim() !== "") ? "(from web prop)" : "(from Unity)");
+        
+        // Validate the URL
+        const isValidUrl = urlToUse && 
+                          urlToUse.trim() !== "" && 
+                          urlToUse !== "conferenceLink" && // Not the placeholder variable name
+                          (urlToUse.startsWith("http://") || urlToUse.startsWith("https://"));
+        
+        if (!isValidUrl) {
+            console.error("ERROR: Invalid or missing conference URL!");
+            console.error("  - Unity provided:", conferenceLink);
+            console.error("  - Web provided:", webConferenceUrl);
+            console.error("  - Final URL:", urlToUse);
+            console.error("  - Iframe will NOT be shown");
+            // Don't activate the iframe
+            setIsConferenceActive(false);
+            return;
+        }
+        
+        console.log("✓ Valid conference URL:", urlToUse);
+        setConferenceUrl(urlToUse);
+        setIsConferenceActive(true);
+        setIsConferenceFullscreen(false); // Start with mini mode
+    }, [webConferenceUrl]);
 
+    const handleLeaveConference = useCallback(() => {
+        console.log("Leave Conference received from Unity");
+        setIsConferenceActive(false);
+        setIsConferenceFullscreen(false);
+        setConferenceUrl("");
+    }, []);
+
+    // Debug effect to track conferenceUrl changes
+    useEffect(() => {
+        console.log("Conference URL state changed to:", conferenceUrl);
+        console.log("Is conference active:", isConferenceActive);
+        console.log("Should render iframe:", isConferenceActive && conferenceUrl && conferenceUrl.trim() !== "");
+    }, [conferenceUrl, isConferenceActive]);
+
+    const handleShowConference = useCallback(() => {
+        console.log("Show Conference (fullscreen) received from Unity");
+        setIsConferenceFullscreen(true);
+    }, []);
+
+    const handleHideConference = useCallback(() => {
+        console.log("Hide Conference (mini mode) received from Unity");
+        setIsConferenceFullscreen(false);
+    }, []);
+
+    const handleCloseConferenceFullscreen = useCallback(() => {
+        console.log("Close button pressed - telling Unity to stand up");
+        
+        // Tell Unity to stand up the player
+        if (isLoaded && UNSAFE__unityInstance) {
+            UNSAFE__unityInstance.SendMessage(
+                "WebInteraction",
+                "StandUpPlayer"
+            );
+        }
+        
+        // The conference will go back to mini mode when Unity sends HideConference
+        // We don't change the state here, let Unity control it
+    }, [isLoaded, UNSAFE__unityInstance]);
+
+    // Set up window functions for Unity to call
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            (window as any).JoinConference = handleJoinConference;
+            (window as any).LeaveConference = handleLeaveConference;
+            (window as any).ShowConference = handleShowConference;
+            (window as any).HideConference = handleHideConference;
+        }
+        
+        return () => {
+            if (typeof window !== 'undefined') {
+                delete (window as any).JoinConference;
+                delete (window as any).LeaveConference;
+                delete (window as any).ShowConference;
+                delete (window as any).HideConference;
+            }
+        };
+    }, [handleJoinConference, handleLeaveConference, handleShowConference, handleHideConference]);
 
     return (
         <div className="flex flex-col place-self-center bg-gradient-to-br from-[#212952] to-[#a9bcdb] bg-[url(/images/header_background.png)] bg-cover h-full w-full">
             <div className='  py-2 w-full flex items-center px-4 '>
                 <div className='w-full'>
-                    <h3 className='text-lg text-SecondaryGreenMAM text-center'>Salle principale</h3>
+                    <h3 className='text-lg text-SecondaryGreenMAM text-center'>Bienvenu dans la Maison des Mathématiques Virtuelles !</h3>
                 </div>
             </div>
 
@@ -178,7 +302,7 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
 
 
 
-                {/* Modal: Conditionally rendered based on isModalOpen */}
+                {/* TV Modal: Conditionally rendered based on isModalOpen */}
                 {isModalOpen && (
                     <div className="absolute inset-0 flex items-center justify-center z-50">
                         <div className="w-[73%] bg-transparent bg-opacity-75 rounded-lg overflow-hidden flex flex-col">
@@ -205,6 +329,47 @@ function UnityGame({onChangeJitsiRoom} : {onChangeJitsiRoom: (newRoom: string) =
                                     Fermer
                                 </Button>
                             </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Conference iframe - Single instance that repositions based on fullscreen state */}
+                {isConferenceActive && conferenceUrl && conferenceUrl.trim() !== "" && (
+                    <div 
+                        className={`absolute transition-all duration-300 ${
+                            isConferenceFullscreen 
+                                ? 'inset-0 z-50 bg-black bg-opacity-90' 
+                                : 'bottom-4 right-4 w-[400px] h-[300px] z-40'
+                        }`}
+                    >
+                        <div className={`w-full h-full flex flex-col ${isConferenceFullscreen ? 'p-4' : ''}`}>
+                            {/* iframe container */}
+                            <div className={`bg-black overflow-hidden ${
+                                isConferenceFullscreen 
+                                    ? 'flex-grow rounded-lg mb-4' 
+                                    : 'w-full h-full rounded-lg shadow-2xl border-2 border-gray-600'
+                            }`}>
+                                <iframe
+                                    key={conferenceUrl}
+                                    src={conferenceUrl}
+                                    className="w-full h-full"
+                                    allow="camera; microphone; fullscreen; display-capture; autoplay"
+                                    allowFullScreen
+                                    title="Conference Stream"
+                                />
+                            </div>
+                            
+                            {/* Close button - only visible in fullscreen */}
+                            {isConferenceFullscreen && (
+                                <div className="w-full flex justify-center">
+                                    <Button
+                                        onClick={handleCloseConferenceFullscreen}
+                                        className="bg-red-600 text-white hover:bg-red-700 px-8 py-3 rounded font-semibold text-lg"
+                                    >
+                                        Fermer (Se lever)
+                                    </Button>
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}

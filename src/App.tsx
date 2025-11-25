@@ -3,7 +3,7 @@ import './App.css'
 import UnityGame from '@/components/UnityGame'
 import Footer from './components/Footer'
 
-import JitsiWrapper from '@/hooks/Jitsi';
+//import JitsiWrapper from '@/hooks/Jitsi';
 import { useRef, useState, useCallback, useEffect } from 'react'
 
 
@@ -13,6 +13,10 @@ function App() {
   const jitsiRef = useRef<any>(null);
   const [roomName, setRoomName] = useState<string>("");
   const [userName, setUserName] = useState<string>("");
+
+  // Conference URL that can be set from the web side (optional)
+  // If not set, Unity will provide the URL instead
+  const [conferenceUrl, setConferenceUrl] = useState<string>("");
 
 
   // Fonction à passer à UnityGame pour changer de salle
@@ -35,19 +39,22 @@ function App() {
     <>
       <div className="flex flex-col min-h-screen">
         <div className="flex flex-1">
-          <div className=" bg-gray-800 text-white flex-1/5 p-4">
+          {/* <div className=" bg-gray-800 text-white flex-1/5 p-4">
             <h1 className="text-xl font-bold mb-4">Conversation</h1>
             <JitsiWrapper ref={jitsiRef} roomName={roomName} />
-          </div>
+          </div> */}
 
           <div className=" relative flex-4/5 items-center justify-center bg-gray-100">
-            <UnityGame onChangeJitsiRoom={handleChangeRoom} />
+            <UnityGame 
+              onChangeJitsiRoom={handleChangeRoom}
+              conferenceUrl={"https://www.youtube.com/embed/CVf2OI-3-Ng?autoplay=1"}
+            />
             <div className='absolute bottom-2 left-0 w-full h-30 '>
             </div>
           </div>
         </div>
 
-        <footer className="w-full bg-gray-900 text-white">
+        {/* <footer className="w-full bg-gray-900 text-white">
           <Footer
             onMute={() => { return jitsiRef.current?.toggleAudio() }}
             onVideo={() => { return jitsiRef.current?.toggleVideo() }}
@@ -62,7 +69,7 @@ function App() {
             onForceJoin={() => handleChangeRoom("test" + Date.now())}
             onForceQuit={() => jitsiRef.current?.leaveRoom()}
           />
-        </footer>
+        </footer> */}
       </div>
     </>
   )
