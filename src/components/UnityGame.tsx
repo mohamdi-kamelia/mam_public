@@ -18,8 +18,8 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
 
     const fullscreenContainerRef = useRef<HTMLDivElement>(null);
 
-    //const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
-    const baseUnity = "/UnityBuild/Build/";
+    const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
+    //const baseUnity = "/UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
