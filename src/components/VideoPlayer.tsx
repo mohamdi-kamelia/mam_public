@@ -14,7 +14,7 @@ function VideoPlayer({url} : {url : string}) {
 
     async function checkLive() {
       try {
-        const res = await fetch("http://stream.warlockproduction.fr/api/v3/paths/get/live/mamvirtuelle", { method: 'GET', cache: 'no-store' });
+        const res = await fetch("https://stream.warlockproduction.fr/api/v3/paths/get/live/mamvirtuelle", { method: 'GET', cache: 'no-store' });
         const ok = res.ok;
         if (!cancelled) {
           if (ok && !isLive) {

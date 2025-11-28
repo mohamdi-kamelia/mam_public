@@ -47,7 +47,7 @@ function App() {
           <div className=" relative flex-4/5 items-center justify-center bg-gray-100">
             <UnityGame 
               onChangeJitsiRoom={handleChangeRoom}
-              conferenceUrl={"http://stream.warlockproduction.fr/hls/live/mamvirtuelle/index.m3u8"}
+              conferenceUrl={"https://stream.warlockproduction.fr/hls/live/mamvirtuelle/index.m3u8"}
             />
             <div className='absolute bottom-2 left-0 w-full h-30 '>
             </div>
