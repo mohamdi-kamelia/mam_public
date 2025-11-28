@@ -2,7 +2,7 @@ import { Unity, useUnityContext } from 'react-unity-webgl';
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { useEffect, useCallback, useState, useRef } from 'react';
-
+import VideoPlayer from './VideoPlayer';
 function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onChangeJitsiRoom: (newRoom: string) => void, conferenceUrl?: string}) {
 
     const [isMobile, setIsMobile] = useState<boolean>(false);
@@ -18,8 +18,8 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
 
     const fullscreenContainerRef = useRef<HTMLDivElement>(null);
 
-    const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
-    //const baseUnity = "/UnityBuild/Build/";
+    //const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
+    const baseUnity = "/UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
@@ -271,7 +271,7 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
         <div className="flex flex-col place-self-center bg-gradient-to-br from-[#212952] to-[#a9bcdb] bg-[url(/images/header_background.png)] bg-cover h-full w-full">
             <div className='  py-2 w-full flex items-center px-4 '>
                 <div className='w-full'>
-                    <h3 className='text-lg text-SecondaryGreenMAM text-center'>Bienvenu dans la Maison des Mathématiques Virtuelles !</h3>
+                    <h3 className='text-lg text-SecondaryGreenMAM text-center'>Bienvenue dans la Maison des Mathématiques Virtuelles !</h3>
                 </div>
             </div>
 
@@ -338,8 +338,8 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
                     <div 
                         className={`absolute transition-all duration-300 ${
                             isConferenceFullscreen 
-                                ? 'inset-0 z-50 bg-black bg-opacity-90' 
-                                : 'bottom-4 right-4 w-[400px] h-[300px] z-40'
+                                ? 'inset-0 z-50 bg-black bg-opacity-90 mx-[2%] my-2 rounded-2xl shadow-2xl' 
+                                : 'bottom-4 right-4 w-[400px] h-[225px] z-40'
                         }`}
                     >
                         <div className={`w-full h-full flex flex-col ${isConferenceFullscreen ? 'p-4' : ''}`}>
@@ -347,8 +347,9 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
                             <div className={`bg-black overflow-hidden ${
                                 isConferenceFullscreen 
                                     ? 'flex-grow rounded-lg mb-4' 
-                                    : 'w-full h-full rounded-lg shadow-2xl border-2 border-gray-600'
+                                    : 'w-full h-full  rounded-lg shadow-2xl border-2 border-gray-600'
                             }`}>
+                                {/* Iframe fills its container 
                                 <iframe
                                     key={conferenceUrl}
                                     src={conferenceUrl}
@@ -357,6 +358,10 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
                                     allowFullScreen
                                     title="Conference Stream"
                                 />
+                                */}
+
+
+                                    <VideoPlayer url={conferenceUrl}  />
                             </div>
                             
                             {/* Close button - only visible in fullscreen */}
