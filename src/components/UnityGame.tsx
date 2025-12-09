@@ -3,13 +3,14 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { useEffect, useCallback, useState, useRef } from 'react';
 import VideoPlayer from './VideoPlayer';
-function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onChangeJitsiRoom: (newRoom: string) => void, conferenceUrl?: string}) {
+function UnityGame({ onChangeJitsiRoom, conferenceUrl: webConferenceUrl }: { onChangeJitsiRoom: (newRoom: string) => void, conferenceUrl?: string }) {
 
     const [isMobile, setIsMobile] = useState<boolean>(false);
 
     const [isCheck, setIsCheck] = useState<boolean>(false);
     const [videoUrl, setVideoUrl] = useState<string>("");
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+    const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
     // Conference iframe states
     const [conferenceUrl, setConferenceUrl] = useState<string>("");
@@ -19,7 +20,7 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
     const fullscreenContainerRef = useRef<HTMLDivElement>(null);
 
     const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
-    //const baseUnity = "/UnityBuild/Build/";
+    // const baseUnity = "/UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
@@ -92,9 +93,9 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
         }
     }, [isLoaded, isMobile, UNSAFE__unityInstance]);
 
-    useEffect(( )=> {
+    useEffect(() => {
         console.log(isCheck)
-        if(isCheck){
+        if (isCheck) {
             UNSAFE__unityInstance?.SendMessage("WebInterraction", "", isCheck);
         }
 
@@ -102,7 +103,7 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
 
     const closeModal = () => {
         console.log("Close TV modal button clicked - telling Unity to close TV interaction");
-        
+
         if (isLoaded && UNSAFE__unityInstance) {
             // Tell Unity to close the TV interaction, which will:
             // 1. Close the modal
@@ -125,7 +126,7 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
         if (typeof window !== 'undefined') {
             (window as any).CloseTVModal = handleCloseTVModal;
         }
-        
+
         return () => {
             if (typeof window !== 'undefined') {
                 delete (window as any).CloseTVModal;
@@ -151,11 +152,40 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
         };
     }, [addEventListener, removeEventListener, handleJoinRoom, handleExitRoom]);
 
+    // Fullscreen functionality
+    const handleFullscreen = useCallback(() => {
+        if (!fullscreenContainerRef.current) return;
+
+        if (!document.fullscreenElement) {
+            fullscreenContainerRef.current.requestFullscreen().then(() => {
+                setIsFullscreen(true);
+            }).catch((err) => {
+                console.error(`Error attempting to enable fullscreen: ${err.message}`);
+            });
+        } else {
+            document.exitFullscreen().then(() => {
+                setIsFullscreen(false);
+            });
+        }
+    }, []);
+
+    // Listen for fullscreen changes (e.g., when user presses ESC)
+    useEffect(() => {
+        const handleFullscreenChange = () => {
+            setIsFullscreen(!!document.fullscreenElement);
+        };
+
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        return () => {
+            document.removeEventListener('fullscreenchange', handleFullscreenChange);
+        };
+    }, []);
+
     // Conference iframe handlers
     const handleJoinConference = useCallback((conferenceLink: string) => {
         console.log("Join Conference received from Unity:", conferenceLink);
         console.log("Web conference URL prop:", webConferenceUrl);
-        
+
         // Check if webConferenceUrl is literally the string "conferenceUrl" (coding error)
         if (webConferenceUrl === "conferenceUrl") {
             console.error("ERROR: conferenceUrl prop is the literal string 'conferenceUrl'!");
@@ -163,35 +193,35 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
             console.error("Falling back to Unity's URL:", conferenceLink);
             // Treat it as if no web URL was provided
             const urlToUse = conferenceLink;
-            
-            const isValidUrl = urlToUse && 
-                              urlToUse.trim() !== "" && 
-                              urlToUse !== "conferenceLink" &&
-                              (urlToUse.startsWith("http://") || urlToUse.startsWith("https://"));
-            
+
+            const isValidUrl = urlToUse &&
+                urlToUse.trim() !== "" &&
+                urlToUse !== "conferenceLink" &&
+                (urlToUse.startsWith("http://") || urlToUse.startsWith("https://"));
+
             if (!isValidUrl) {
                 console.error("ERROR: Unity URL is also invalid:", urlToUse);
                 setIsConferenceActive(false);
                 return;
             }
-            
+
             console.log("✓ Using Unity's URL:", urlToUse);
             setConferenceUrl(urlToUse);
             setIsConferenceActive(true);
             setIsConferenceFullscreen(false);
             return;
         }
-        
+
         // Use web-provided conference URL if available and not empty, otherwise use Unity's URL
         const urlToUse = (webConferenceUrl && webConferenceUrl.trim() !== "") ? webConferenceUrl : conferenceLink;
         console.log("URL to use (before validation):", urlToUse, (webConferenceUrl && webConferenceUrl.trim() !== "") ? "(from web prop)" : "(from Unity)");
-        
+
         // Validate the URL
-        const isValidUrl = urlToUse && 
-                          urlToUse.trim() !== "" && 
-                          urlToUse !== "conferenceLink" && // Not the placeholder variable name
-                          (urlToUse.startsWith("http://") || urlToUse.startsWith("https://"));
-        
+        const isValidUrl = urlToUse &&
+            urlToUse.trim() !== "" &&
+            urlToUse !== "conferenceLink" && // Not the placeholder variable name
+            (urlToUse.startsWith("http://") || urlToUse.startsWith("https://"));
+
         if (!isValidUrl) {
             console.error("ERROR: Invalid or missing conference URL!");
             console.error("  - Unity provided:", conferenceLink);
@@ -202,7 +232,7 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
             setIsConferenceActive(false);
             return;
         }
-        
+
         console.log("✓ Valid conference URL:", urlToUse);
         setConferenceUrl(urlToUse);
         setIsConferenceActive(true);
@@ -235,7 +265,7 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
 
     const handleCloseConferenceFullscreen = useCallback(() => {
         console.log("Close button pressed - telling Unity to stand up");
-        
+
         // Tell Unity to stand up the player
         if (isLoaded && UNSAFE__unityInstance) {
             UNSAFE__unityInstance.SendMessage(
@@ -243,7 +273,7 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
                 "StandUpPlayer"
             );
         }
-        
+
         // The conference will go back to mini mode when Unity sends HideConference
         // We don't change the state here, let Unity control it
     }, [isLoaded, UNSAFE__unityInstance]);
@@ -256,7 +286,7 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
             (window as any).ShowConference = handleShowConference;
             (window as any).HideConference = handleHideConference;
         }
-        
+
         return () => {
             if (typeof window !== 'undefined') {
                 delete (window as any).JoinConference;
@@ -291,12 +321,12 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
             <div
                 ref={fullscreenContainerRef}
                 className={`relative flex-grow ${!isLoaded ? "hidden" : "block"}`} // Hidden while loading, then block
-                >
+            >
                 <Unity
                     id="unity-canvas"
                     unityProvider={unityProvider}
                     // Unity canvas should fill this parent container
-                    className="absolute inset-0 w-full h-full " 
+                    className="absolute inset-0 w-full h-full "
                     tabIndex={0}
                 />
 
@@ -308,18 +338,18 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
                         <div className="w-[73%] bg-transparent bg-opacity-75 rounded-lg overflow-hidden flex flex-col">
                             {/* Video takes full width of container */}
                             <div className="w-full aspect-video">
-                                <iframe 
-                                    width="100%" 
-                                    height="100%" 
-                                    src={videoUrl+"?loop=1&autoplay=1"}
-                                    title="YouTube video player" 
-                                    frameBorder="0" 
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                                    referrerPolicy="strict-origin-when-cross-origin" 
+                                <iframe
+                                    width="100%"
+                                    height="100%"
+                                    src={videoUrl + "?loop=1&autoplay=1"}
+                                    title="YouTube video player"
+                                    frameBorder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    referrerPolicy="strict-origin-when-cross-origin"
                                     allowFullScreen
                                 ></iframe>
                             </div>
-                            
+
                             {/* Button container with flex centering */}
                             <div className="w-full py-4 flex justify-center">
                                 <Button
@@ -335,20 +365,18 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
 
                 {/* Conference iframe - Single instance that repositions based on fullscreen state */}
                 {isConferenceActive && conferenceUrl && conferenceUrl.trim() !== "" && (
-                    <div 
-                        className={`absolute transition-all duration-300 ${
-                            isConferenceFullscreen 
-                                ? 'inset-0 z-50 bg-black bg-opacity-90 mx-[2%] my-2 rounded-2xl shadow-2xl' 
-                                : 'bottom-4 right-4 w-[400px] h-[225px] z-40'
-                        }`}
+                    <div
+                        className={`absolute transition-all duration-300 ${isConferenceFullscreen
+                            ? 'inset-0 z-50 bg-black bg-opacity-90 mx-[2%] my-2 rounded-2xl shadow-2xl'
+                            : 'bottom-4 right-4 w-[400px] h-[225px] z-40'
+                            }`}
                     >
                         <div className={`w-full h-full flex flex-col ${isConferenceFullscreen ? 'p-4' : ''}`}>
                             {/* iframe container */}
-                            <div className={`bg-black overflow-hidden ${
-                                isConferenceFullscreen 
-                                    ? 'flex-grow rounded-lg mb-4' 
-                                    : 'w-full h-full  rounded-lg shadow-2xl border-2 border-gray-600'
-                            }`}>
+                            <div className={`bg-black overflow-hidden ${isConferenceFullscreen
+                                ? 'flex-grow rounded-lg mb-4'
+                                : 'w-full h-full  rounded-lg shadow-2xl border-2 border-gray-600'
+                                }`}>
                                 {/* Iframe fills its container 
                                 <iframe
                                     key={conferenceUrl}
@@ -361,9 +389,9 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
                                 */}
 
 
-                                    <VideoPlayer url={conferenceUrl}  />
+                                <VideoPlayer url={conferenceUrl} />
                             </div>
-                            
+
                             {/* Close button - only visible in fullscreen */}
                             {isConferenceFullscreen && (
                                 <div className="w-full flex justify-center">
@@ -376,6 +404,18 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
                                 </div>
                             )}
                         </div>
+                    </div>
+                )}
+
+                {/* Fullscreen button overlay - only visible when Unity is loaded and not in conference fullscreen */}
+                {isLoaded && !isConferenceFullscreen && (
+                    <div className="absolute top-4 left-[1%] z-40">
+                        <Button
+                            onClick={handleFullscreen}
+                            className="bg-MainBlueMAM hover:bg-blue-600 text-white px-4 py-2 rounded shadow-lg"
+                        >
+                            {isFullscreen ? "Quitter le plein écran" : "Plein écran"}
+                        </Button>
                     </div>
                 )}
             </div>
@@ -448,8 +488,8 @@ function UnityGame({onChangeJitsiRoom, conferenceUrl: webConferenceUrl} : {onCha
                 </div>
             </div>
             */}
-            </div>
-        )
+        </div>
+    )
 }
 
 export default UnityGame;
