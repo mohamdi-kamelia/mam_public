@@ -3,13 +3,22 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { useEffect, useCallback, useState, useRef } from 'react';
 import VideoPlayer from './VideoPlayer';
+
 function UnityGame({ onChangeJitsiRoom, conferenceUrl: webConferenceUrl }: { onChangeJitsiRoom: (newRoom: string) => void, conferenceUrl?: string }) {
 
     const [isMobile, setIsMobile] = useState<boolean>(false);
 
     const [isCheck, setIsCheck] = useState<boolean>(false);
+    
+    // TV Modal states
     const [videoUrl, setVideoUrl] = useState<string>("");
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+    
+    // Sign Modal states
+    const [signText, setSignText] = useState<string>("");
+    const [signFilter, setSignFilter] = useState<string>("");
+    const [isSignModalOpen, setIsSignModalOpen] = useState<boolean>(false);
+    
     const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
     // Conference iframe states
@@ -20,7 +29,7 @@ function UnityGame({ onChangeJitsiRoom, conferenceUrl: webConferenceUrl }: { onC
     const fullscreenContainerRef = useRef<HTMLDivElement>(null);
 
     const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
-    // const baseUnity = "/UnityBuild/Build/";
+    //const baseUnity = "/UnityBuild/Build/";
     const buildName = "UnityBuild";
     const { unityProvider, isLoaded, loadingProgression, UNSAFE__unityInstance, addEventListener, removeEventListener } = useUnityContext({
         loaderUrl: baseUnity + buildName + ".loader.js",
@@ -29,7 +38,7 @@ function UnityGame({ onChangeJitsiRoom, conferenceUrl: webConferenceUrl }: { onC
         codeUrl: baseUnity + buildName + ".wasm",
     })
 
-
+    // TV Modal handlers
     const handleCloseTVModal = useCallback(() => {
         console.log("Close TV Modal signal received from Unity");
         setIsModalOpen(false);
@@ -54,9 +63,71 @@ function UnityGame({ onChangeJitsiRoom, conferenceUrl: webConferenceUrl }: { onC
         }
     }, []);
 
+    const closeModal = () => {
+        console.log("Close TV modal button clicked - telling Unity to close TV interaction");
+
+        if (isLoaded && UNSAFE__unityInstance) {
+            // Tell Unity to close the TV interaction, which will:
+            // 1. Close the modal
+            // 2. Transition camera back
+            // 3. Call CloseTVModal back to web to actually close the UI
+            UNSAFE__unityInstance.SendMessage(
+                "WebInteraction",
+                "CloseTVInteraction"
+            );
+            console.log("Sent CloseTVInteraction message to Unity.");
+        } else {
+            console.warn("Unity instance not ready, cannot send CloseTVInteraction message.");
+            // Fallback: just close the modal on web side
+            setIsModalOpen(false);
+            setVideoUrl("");
+        }
+    };
+
+    // Sign Modal handlers
+    const handleCloseSignModal = useCallback(() => {
+        console.log("Close Sign Modal signal received from Unity");
+        setIsSignModalOpen(false);
+        setSignText("");
+        setSignFilter("");
+    }, []);
+
+    const handleReceiveSignInteraction = useCallback((...parameters: any[]) => {
+        const [text, filter] = parameters as [string, string];
+
+        console.log("Sign Interaction received from Unity:");
+        console.log("  Text:", text);
+        console.log("  Filter:", filter);
+
+        if (text) {
+            setSignText(text);
+            setSignFilter(filter || "No filter set");
+            setIsSignModalOpen(true);
+        } else {
+            console.warn("Received Sign interaction with empty text.");
+        }
+    }, []);
+
+    const closeSignModal = () => {
+        console.log("Close Sign modal button clicked - telling Unity to close Sign interaction");
+
+        if (isLoaded && UNSAFE__unityInstance) {
+            UNSAFE__unityInstance.SendMessage(
+                "WebInteraction",
+                "CloseSignInteraction"
+            );
+            console.log("Sent CloseSignInteraction message to Unity.");
+        } else {
+            console.warn("Unity instance not ready, cannot send CloseSignInteraction message.");
+            setIsSignModalOpen(false);
+            setSignText("");
+            setSignFilter("");
+        }
+    };
+
     const loadingPercentage = Math.round(loadingProgression * 100);
 
-
+    // TV Modal event listeners
     useEffect(() => {
         addEventListener("ReceiveTVInteraction", handleReceiveTVInteraction);
         return () => {
@@ -70,6 +141,21 @@ function UnityGame({ onChangeJitsiRoom, conferenceUrl: webConferenceUrl }: { onC
             removeEventListener("CloseTVModal", handleCloseTVModal);
         };
     }, [addEventListener, removeEventListener, handleCloseTVModal]);
+
+    // Sign Modal event listeners
+    useEffect(() => {
+        addEventListener("ReceiveSignInteraction", handleReceiveSignInteraction);
+        return () => {
+            removeEventListener("ReceiveSignInteraction", handleReceiveSignInteraction);
+        };
+    }, [addEventListener, removeEventListener, handleReceiveSignInteraction]);
+
+    useEffect(() => {
+        addEventListener("CloseSignModal", handleCloseSignModal);
+        return () => {
+            removeEventListener("CloseSignModal", handleCloseSignModal);
+        };
+    }, [addEventListener, removeEventListener, handleCloseSignModal]);
 
     useEffect(() => {
         const checkMobile = () => {
@@ -101,38 +187,19 @@ function UnityGame({ onChangeJitsiRoom, conferenceUrl: webConferenceUrl }: { onC
 
     }, [isCheck])
 
-    const closeModal = () => {
-        console.log("Close TV modal button clicked - telling Unity to close TV interaction");
-
-        if (isLoaded && UNSAFE__unityInstance) {
-            // Tell Unity to close the TV interaction, which will:
-            // 1. Close the modal
-            // 2. Transition camera back
-            // 3. Call CloseTVModal back to web to actually close the UI
-            UNSAFE__unityInstance.SendMessage(
-                "WebInteraction",
-                "CloseTVInteraction"
-            );
-            console.log("Sent CloseTVInteraction message to Unity.");
-        } else {
-            console.warn("Unity instance not ready, cannot send CloseTVInteraction message.");
-            // Fallback: just close the modal on web side
-            setIsModalOpen(false);
-            setVideoUrl("");
-        }
-    };
-
     useEffect(() => {
         if (typeof window !== 'undefined') {
             (window as any).CloseTVModal = handleCloseTVModal;
+            (window as any).CloseSignModal = handleCloseSignModal;
         }
 
         return () => {
             if (typeof window !== 'undefined') {
                 delete (window as any).CloseTVModal;
+                delete (window as any).CloseSignModal;
             }
         };
-    }, [handleCloseTVModal]);
+    }, [handleCloseTVModal, handleCloseSignModal]);
 
     const handleJoinRoom = useCallback((...parameters: any[]) => {
         const [roomName] = parameters as [string];
@@ -355,6 +422,46 @@ function UnityGame({ onChangeJitsiRoom, conferenceUrl: webConferenceUrl }: { onC
                                 <Button
                                     onClick={closeModal}
                                     className="bg-white text-red-600 hover:bg-gray-200 px-6 py-2 rounded font-semibold"
+                                >
+                                    Fermer
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Sign Modal */}
+                {isSignModalOpen && (
+                    <div className="absolute inset-0 flex items-center justify-center z-50 bg-[#989ced39]">
+                        <div className="w-[600px] bg-white rounded-lg shadow-2xl overflow-hidden flex flex-col p-6">
+                            <h2 className="text-3xl font-bold text-gray-800 mb-4 text-center">
+                                {signText}
+                            </h2>
+                            
+                            <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                                <p className="text-sm font-semibold text-blue-800 mb-2">
+                                    FILTER / CATÉGORIE:
+                                </p>
+                                <p className="text-2xl font-bold text-blue-900">
+                                    {signFilter}
+                                </p>
+                            </div>
+
+                            <div className="bg-gray-50 rounded p-4 mb-4">
+                                <p className="text-sm text-gray-600 mb-2">
+                                    <strong>Test Information:</strong>
+                                </p>
+                                <p className="text-xs text-gray-500">
+                                    This modal shows the filter value from the database.<br/>
+                                    In production, this could be used to filter library content,<br/>
+                                    open search interfaces, or display relevant resources.
+                                </p>
+                            </div>
+
+                            <div className="w-full flex justify-center">
+                                <Button
+                                    onClick={closeSignModal}
+                                    className="bg-red-600 text-white hover:bg-red-700 px-8 py-3 rounded font-semibold text-lg"
                                 >
                                     Fermer
                                 </Button>
