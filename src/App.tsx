@@ -1,6 +1,6 @@
 
 import './App.css'
-import UnityGame from '@/components/UnityGame'
+import UnityGame from '@/components/UnityGame/UnityGame'
 import Footer from './components/Footer'
 
 //import JitsiWrapper from '@/hooks/Jitsi';
