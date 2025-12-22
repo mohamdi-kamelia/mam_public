@@ -128,13 +128,14 @@ function UnityGame({ onChangeJitsiRoom, conferenceUrl: webConferenceUrl }: Unity
                 {/* Conference iframe */}
                 <ConferenceIframe {...conference} />
 
-                {/* Fullscreen button */}
+                {/* Fullscreen button 
                 {isLoaded && !conference.isFullscreen && (
                     <FullscreenButton 
                         isFullscreen={fullscreen.isFullscreen}
                         onClick={fullscreen.toggle}
                     />
                 )}
+                    */}
             </div>
         </div>
     );
