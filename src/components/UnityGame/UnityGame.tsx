@@ -28,8 +28,8 @@ interface UnityGameProps {
 
 function UnityGame({ onChangeJitsiRoom, conferenceUrl: webConferenceUrl }: UnityGameProps) {
     // Unity context setup
-    //const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
-    const baseUnity = "/UnityBuild/Build/";
+    const baseUnity = "https://mam-virtuelle.s3.fr-par.scw.cloud/UnityBuild/Build/";
+    //const baseUnity = "/UnityBuild/Build/";
     const buildName = "UnityBuild";
     
     const { 
