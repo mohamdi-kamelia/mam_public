@@ -50,8 +50,6 @@ function App() {
               onChangeJitsiRoom={handleChangeRoom}
               conferenceUrl={"https://stream.warlockproduction.fr/hls/live/mamvirtuelle/index.m3u8"}
             />
-            <div className='absolute bottom-2 left-0 w-full h-30 '>
-            </div>
           </div>
         </div>
 
