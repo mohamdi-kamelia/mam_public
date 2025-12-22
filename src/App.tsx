@@ -5,6 +5,7 @@ import Footer from './components/Footer'
 
 //import JitsiWrapper from '@/hooks/Jitsi';
 import { useRef, useState, useCallback, useEffect } from 'react'
+import JitsiWrapper from './hooks/Jitsi';
 
 
 
@@ -39,10 +40,10 @@ function App() {
     <>
       <div className="flex flex-col min-h-screen">
         <div className="flex flex-1">
-          {/* <div className=" bg-gray-800 text-white flex-1/5 p-4">
+          <div className=" bg-gray-800 text-white flex-1/5 p-4">
             <h1 className="text-xl font-bold mb-4">Conversation</h1>
             <JitsiWrapper ref={jitsiRef} roomName={roomName} />
-          </div> */}
+          </div> 
 
           <div className=" relative flex-4/5 items-center justify-center bg-gray-100">
             <UnityGame 
@@ -54,7 +55,7 @@ function App() {
           </div>
         </div>
 
-        {/* <footer className="w-full bg-gray-900 text-white">
+         <footer className="w-full bg-gray-900 text-white">
           <Footer
             onMute={() => { return jitsiRef.current?.toggleAudio() }}
             onVideo={() => { return jitsiRef.current?.toggleVideo() }}
@@ -69,7 +70,7 @@ function App() {
             onForceJoin={() => handleChangeRoom("test" + Date.now())}
             onForceQuit={() => jitsiRef.current?.leaveRoom()}
           />
-        </footer> */}
+        </footer> 
       </div>
     </>
   )
